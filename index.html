@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pharmatrix 3A — Streptococcus, Pneumococcus, Enterococcus (Partie 1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       VARIABLES & THÈMES (CLAIR / SOMBRE)
+       ========================================================================== */
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f8;
+      --border: #dce3ee;
+      --text: #162033;
+      --text-muted: #5a6882;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --accent: #7c3aed;
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --sidebar-w: 255px;
+      --header-h: 64px;
+      --bottom-bar-h: 68px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-alt: #1c2842;
+      --border: #263554;
+      --text: #e8eefc;
+      --text-muted: #93a4c4;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --accent: #a78bfa;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.16);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* ==========================================================================
+       MODALE CHOIX MODE (ORDINATEUR vs TÉLÉPHONE)
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(9, 14, 28, 0.78);
+      backdrop-filter: blur(6px); z-index: 2000;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay.hidden { display: none; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; max-width: 620px; width: 100%; padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4); text-align: center;
+      animation: popIn 0.25s ease-out;
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+    .modal-box h2 { font-size: 1.45rem; margin-bottom: 8px; }
+    .modal-box p { color: var(--text-muted); margin-bottom: 22px; font-size: 0.95rem; }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .mode-card {
+      background: var(--surface-alt); border: 2px solid var(--border);
+      border-radius: 16px; padding: 22px 16px; text-align: left;
+      transition: all 0.2s ease; display: flex; flex-direction: column; gap: 8px;
+    }
+    .mode-card:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: var(--shadow); }
+    .mode-card .icon { font-size: 2.2rem; }
+    .mode-card h3 { font-size: 1.1rem; }
+    .mode-card ul { font-size: 0.83rem; color: var(--text-muted); padding-left: 16px; }
+    @media (max-width: 560px) { .mode-grid { grid-template-columns: 1fr; } }
+
+    /* ==========================================================================
+       LAYOUT GLOBAL (DESKTOP vs MOBILE MODE)
+       ========================================================================== */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar (Mode Ordinateur) */
+    .sidebar {
+      width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border);
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+      display: flex; flex-direction: column; padding: 18px 14px; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; font-weight: 800; flex-shrink: 0;
+    }
+    .brand-info h1 { font-size: 0.95rem; font-weight: 800; line-height: 1.2; }
+    .brand-info span { font-size: 0.74rem; color: var(--text-muted); display: block; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 11px; padding: 11px 13px;
+      border-radius: 11px; font-weight: 600; font-size: 0.92rem; color: var(--text-muted);
+      transition: all 0.16s ease; text-align: left; width: 100%;
+    }
+    .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-btn .ico { font-size: 1.15rem; width: 22px; text-align: center; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border); padding-top: 12px; font-size: 0.78rem; color: var(--text-muted);
+    }
+    .kbd-hint { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .kbd {
+      font-family: var(--mono); font-size: 0.7rem; padding: 2px 6px;
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 5px;
+    }
+
+    /* Main Wrapper */
+    .main-wrap {
+      flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0;
+    }
+    .topbar {
+      height: var(--header-h); background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 90; padding: 0 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .topbar-title { font-weight: 700; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .xp-pill {
+      display: flex; align-items: center; gap: 6px; background: var(--primary-soft);
+      color: var(--primary); padding: 6px 11px; border-radius: 999px;
+      font-weight: 700; font-size: 0.82rem;
+    }
+    .icon-btn {
+      padding: 7px 11px; border-radius: 9px; background: var(--surface-alt);
+      border: 1px solid var(--border); font-size: 0.84rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .content { padding: 24px; max-width: 1260px; width: 100%; margin: 0 auto; flex: 1; }
+
+    /* Bottom Navigation (Mode Téléphone) */
+    .bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; height: var(--bottom-bar-h);
+      background: var(--surface); border-top: 1px solid var(--border); z-index: 150;
+      justify-content: space-around; align-items: center; padding: 4px 4px env(safe-area-inset-bottom);
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
+    }
+    .bnav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; flex: 1; height: 100%; color: var(--text-muted); font-size: 0.67rem; font-weight: 600;
+      border-radius: 10px;
+    }
+    .bnav-btn .ico { font-size: 1.25rem; }
+    .bnav-btn.active { color: var(--primary); background: var(--primary-soft); }
+
+    /* Spécificités MODE TÉLÉPHONE */
+    body.mode-mobile .sidebar { display: none; }
+    body.mode-mobile .main-wrap { margin-left: 0; padding-bottom: calc(var(--bottom-bar-h) + 14px); }
+    body.mode-mobile .bottom-nav { display: flex; }
+    body.mode-mobile .topbar { padding: 0 12px; height: 58px; }
+    body.mode-mobile .topbar-title { font-size: 0.94rem; }
+    body.mode-mobile .content { padding: 14px 12px; }
+    body.mode-mobile .btn { padding: 12px 16px; font-size: 0.95rem; }
+    body.mode-mobile .desktop-only { display: none !important; }
+    body.mode-desktop .mobile-only { display: none !important; }
+
+    /* ==========================================================================
+       COMPOSANTS RÉUTILISABLES
+       ========================================================================== */
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .card-title { font-size: 1.12rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 15px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.88rem;
+      transition: all 0.15s ease; border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-alt); border-color: var(--border); color: var(--text); }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #111827; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    body.mode-mobile .grid-2,
+    body.mode-mobile .grid-3,
+    body.mode-mobile .grid-4 { grid-template-columns: 1fr; }
+    body.mode-mobile .grid-4.compact-2 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .progress-track {
+      width: 100%; height: 10px; background: var(--surface-alt);
+      border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px; transition: width 0.35s ease;
+    }
+
+    .badge-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .badge-pill.unlocked { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+
+    .subtabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .subtab-btn {
+      padding: 8px 14px; border-radius: 9px; font-weight: 600; font-size: 0.88rem;
+      color: var(--text-muted); background: var(--surface-alt);
+    }
+    .subtab-btn.active { background: var(--primary); color: #fff; }
+
+    /* ==========================================================================
+       ONGLET 1 : TABLEAU DE BORD
+       ========================================================================== */
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.65rem; font-weight: 800; line-height: 1.1; }
+    .stat-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+    .chapter-prog-row { margin-bottom: 12px; }
+    .chapter-prog-head { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 5px; }
+
+    /* ==========================================================================
+       ONGLET 2 : COURS & CLOZE INTELLIGENT
+       ========================================================================== */
+    .cloze-toolbar {
+      position: sticky; top: calc(var(--header-h) + 8px); z-index: 40;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    body.mode-mobile .cloze-toolbar { position: static; }
+    .filter-checks { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .filter-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+      border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border);
+      font-size: 0.82rem; font-weight: 600; cursor: pointer; user-select: none;
+    }
+    .filter-chip input { accent-color: var(--primary); width: 15px; height: 15px; }
+
+    .manual-toggle {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px;
+      border-radius: 9px; font-weight: 700; font-size: 0.83rem;
+      background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .manual-toggle.on { background: var(--warning-soft); border-color: var(--warning); color: var(--warning); }
+
+    .course-section { margin-bottom: 20px; }
+    .course-section h3 {
+      font-size: 1.18rem; color: var(--primary); margin-bottom: 10px;
+      padding-bottom: 6px; border-bottom: 2px solid var(--primary-soft);
+    }
+    .course-section h4 { font-size: 1rem; margin: 14px 0 6px; color: var(--accent); }
+    .course-body { font-size: 0.96rem; line-height: 1.72; }
+    .course-body p { margin-bottom: 9px; }
+    .course-body ul { padding-left: 20px; margin-bottom: 10px; }
+    .course-body li { margin-bottom: 5px; }
+    .alert-box {
+      background: var(--danger-soft); border-left: 4px solid var(--danger);
+      padding: 12px 14px; border-radius: 8px; font-weight: 600; margin: 12px 0;
+    }
+    .info-box {
+      background: var(--primary-soft); border-left: 4px solid var(--primary);
+      padding: 12px 14px; border-radius: 8px; margin: 12px 0;
+    }
+
+    /* Cloze spans */
+    .cloze, .custom-cloze {
+      border-radius: 5px; padding: 1px 5px; transition: all 0.15s ease;
+      font-weight: 600;
+    }
+    .cloze.hidden-cloze, .custom-cloze.hidden-cloze {
+      background: var(--primary); color: transparent !important;
+      cursor: pointer; user-select: none; position: relative;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+    }
+    .cloze.hidden-cloze:hover, .custom-cloze.hidden-cloze:hover { opacity: 0.85; }
+    .cloze.revealed-cloze, .custom-cloze.revealed-cloze {
+      background: var(--success-soft); color: var(--text);
+      border-bottom: 2px solid var(--success); cursor: pointer;
+    }
+    .custom-cloze.hidden-cloze { background: var(--warning); }
+    .manual-mode-active .course-body { cursor: crosshair; }
+
+    /* ==========================================================================
+       ONGLET 3 : TABLEAUX INTERACTIFS
+       ========================================================================== */
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table.study-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 580px; }
+    table.study-table th {
+      background: var(--surface-alt); text-align: left; padding: 11px 12px;
+      border-bottom: 2px solid var(--border); font-weight: 700;
+    }
+    table.study-table td {
+      padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top;
+    }
+    table.study-table tr:last-child td { border-bottom: none; }
+
+    .cell-masked {
+      background: var(--primary-soft); color: transparent; border-radius: 6px;
+      padding: 6px 8px; cursor: pointer; user-select: none; min-height: 28px;
+      border: 1px dashed var(--primary); position: relative;
+    }
+    .cell-masked::after {
+      content: "Cliquer pour révéler"; color: var(--primary); font-size: 0.74rem;
+      font-weight: 600; position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+    }
+    .cell-revealed { background: var(--success-soft); border-radius: 6px; padding: 6px 8px; }
+
+    .drop-slot {
+      min-height: 36px; border: 2px dashed var(--border); border-radius: 8px;
+      padding: 6px 8px; background: var(--surface-alt); cursor: pointer;
+      font-size: 0.83rem; transition: 0.15s;
+    }
+    .drop-slot.selected-slot { border-color: var(--primary); background: var(--primary-soft); }
+    .drop-slot.correct { border-color: var(--success); background: var(--success-soft); border-style: solid; }
+    .drop-slot.wrong { border-color: var(--danger); background: var(--danger-soft); border-style: solid; }
+
+    .chip-bank {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 12px;
+      background: var(--surface-alt); border-radius: 10px; margin-top: 12px;
+    }
+    .answer-chip {
+      padding: 7px 11px; border-radius: 8px; background: var(--surface);
+      border: 1px solid var(--border); font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: 0.15s;
+    }
+    .answer-chip.active-chip { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .answer-chip.used { opacity: 0.4; pointer-events: none; }
+
+    /* ==========================================================================
+       ONGLET 4 : FLASHCARDS 3D
+       ========================================================================== */
+    .fc-stage { perspective: 1200px; max-width: 680px; margin: 18px auto; }
+    .fc-card {
+      width: 100%; min-height: 290px; position: relative;
+      transform-style: preserve-3d; transition: transform 0.48s cubic-bezier(.2,.8,.2,1);
+      cursor: pointer;
+    }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 18px; padding: 26px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .fc-back { transform: rotateY(180deg); border-color: var(--primary); }
+    .fc-tag { font-size: 0.76rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.04em; }
+    .fc-q { font-size: 1.2rem; font-weight: 700; text-align: center; margin: auto 0; }
+    .fc-a { font-size: 1rem; text-align: center; margin: auto 0; line-height: 1.6; }
+    .fc-hint { font-size: 0.78rem; color: var(--text-muted); text-align: center; }
+
+    .fc-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+    /* ==========================================================================
+       ONGLET 5 : QUIZ, QCM, ASSOCIATION & CAS CLINIQUES
+       ========================================================================== */
+    .quiz-option {
+      display: flex; align-items: flex-start; gap: 10px; width: 100%;
+      text-align: left; padding: 13px 15px; border-radius: 11px;
+      background: var(--surface-alt); border: 2px solid var(--border);
+      margin-bottom: 9px; font-size: 0.93rem; font-weight: 500; transition: 0.15s;
+    }
+    .quiz-option:hover { border-color: var(--primary); }
+    .quiz-option.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .quiz-option.correct { border-color: var(--success); background: var(--success-soft); }
+    .quiz-option.wrong { border-color: var(--danger); background: var(--danger-soft); }
+    .quiz-letter {
+      width: 26px; height: 26px; border-radius: 7px; background: var(--surface);
+      border: 1px solid var(--border); display: inline-flex; align-items: center;
+      justify-content: center; font-weight: 700; font-size: 0.8rem; flex-shrink: 0;
+    }
+
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 600px) { .match-grid { gap: 8px; } }
+    .match-item {
+      padding: 12px; border-radius: 10px; background: var(--surface-alt);
+      border: 2px solid var(--border); font-size: 0.86rem; font-weight: 600;
+      text-align: left; width: 100%; margin-bottom: 8px; transition: 0.15s;
+    }
+    .match-item.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .match-item.matched { border-color: var(--success); background: var(--success-soft); opacity: 0.65; pointer-events: none; }
+    .match-item.shake { animation: shake 0.35s; border-color: var(--danger); }
+
+    /* ==========================================================================
+       ONGLET 6 : MINI-JEUX (DONJON, RPG, COURSE)
+       ========================================================================== */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .shake-anim { animation: shake 0.4s ease; }
+
+    /* 1. Donjon */
+    .dungeon-map { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 14px; }
+    .room-dot {
+      flex: 1; min-width: 18px; height: 12px; border-radius: 4px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .room-dot.done { background: var(--success); border-color: var(--success); }
+    .room-dot.current { background: var(--primary); border-color: var(--primary); transform: scaleY(1.3); }
+
+    .doors-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+    .door-btn {
+      background: linear-gradient(180deg, #4b3621 0%, #2c1e12 100%);
+      color: #fef3c7; border: 3px solid #926c3b; border-radius: 18px 18px 6px 6px;
+      padding: 18px 14px; min-height: 112px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px; font-weight: 600;
+      font-size: 0.9rem; transition: transform 0.2s, box-shadow 0.2s; text-align: center;
+    }
+    .door-btn:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.28); }
+    .door-btn.open-ok { background: linear-gradient(180deg, #059669, #065f46); border-color: #34d399; transform: scale(1.03); }
+    .door-btn.trap-ko { background: linear-gradient(180deg, #dc2626, #7f1d1d); border-color: #f87171; }
+
+    /* 2. RPG */
+    .rpg-arena {
+      background: linear-gradient(135deg, #1e1b4b, #312e81 60%, #1e293b);
+      color: #fff; border-radius: 16px; padding: 20px; margin-bottom: 16px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+    }
+    @media (max-width: 540px) { .rpg-arena { grid-template-columns: 1fr; text-align: center; } }
+    .fighter { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .avatar-box { font-size: 3.1rem; transition: transform 0.25s; }
+    .avatar-box.hit { animation: shake 0.35s; filter: drop-shadow(0 0 12px #ef4444); }
+    .avatar-box.attack { transform: scale(1.22) translateX(14px); }
+    .hp-bar { width: 100%; max-width: 210px; height: 14px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
+    .hp-fill { height: 100%; transition: width 0.3s ease; }
+    .hp-player { background: #10b981; }
+    .hp-boss { background: #ef4444; }
+    .rpg-log {
+      background: rgba(0,0,0,0.28); padding: 10px 14px; border-radius: 10px;
+      font-size: 0.86rem; grid-column: 1 / -1; text-align: center;
+    }
+
+    /* 3. Course d'obstacles */
+    .runner-track {
+      position: relative; height: 128px; border-radius: 14px; overflow: hidden;
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 65%, #334155 65%, #1e293b 100%);
+      margin-bottom: 16px; border: 2px solid var(--border);
+    }
+    body.dark .runner-track {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #334155 65%, #0f172a 100%);
+    }
+    .runner-sprite {
+      position: absolute; left: 52px; bottom: 32px; font-size: 2.6rem;
+      transition: bottom 0.22s ease, transform 0.2s;
+    }
+    .runner-sprite.jump { bottom: 76px; transform: rotate(-8deg); }
+    .runner-sprite.stumble { transform: rotate(25deg); }
+    .obstacle-sprite {
+      position: absolute; bottom: 30px; font-size: 2.2rem; transition: left 0.1s linear;
+    }
+    .track-stripe {
+      position: absolute; bottom: 14px; left: 0; right: 0; height: 4px;
+      background: repeating-linear-gradient(90deg, #fbbf24 0 28px, transparent 28px 56px);
+      animation: roadMove 0.8s linear infinite;
+    }
+    @keyframes roadMove { from { background-position-x: 0; } to { background-position-x: -56px; } }
+
+    /* Toast notification */
+    .toast {
+      position: fixed; bottom: 84px; right: 20px; z-index: 2500;
+      background: #111827; color: #fff; padding: 11px 16px; border-radius: 10px;
+      font-size: 0.86rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      opacity: 0; transform: translateY(12px); pointer-events: none; transition: 0.25s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="mode-desktop">
+
+  <!-- MODALE CHOIX INTERFACE -->
+  <div id="modeModal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="font-size:2.4rem;margin-bottom:6px;">🧫</div>
+      <h2>Choisissez votre interface</h2>
+      <p>Adaptez l'application de révision <strong>Streptococcus, Pneumococcus, Enterococcus (Partie 1)</strong> à votre appareil. Vous pourrez basculer à tout moment dans l'en-tête.</p>
+      <div class="mode-grid">
+        <button class="mode-card" onclick="setDeviceMode('desktop', true)">
+          <span class="icon">💻</span>
+          <h3>Mode Ordinateur</h3>
+          <ul>
+            <li>Barre latérale complète & affichage multi-colonnes</li>
+            <li>Raccourcis clavier (Espace, 1-4, flèches)</li>
+            <li>Tableaux larges & édition Cloze confortable</li>
+          </ul>
+        </button>
+        <button class="mode-card" onclick="setDeviceMode('mobile', true)">
+          <span class="icon">📱</span>
+          <h3>Mode Téléphone</h3>
+          <ul>
+            <li>100 % tactile avec barre de navigation en bas</li>
+            <li>Boutons larges & polices optimisées</li>
+            <li>Tableaux scrollables & tap-to-reveal rapide</li>
+          </ul>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE POINTS FAIBLES -->
+  <div id="weakModal" class="modal-overlay hidden">
+    <div class="modal-box" style="max-width:720px;text-align:left;max-height:86vh;overflow-y:auto;">
+      <div class="card-header">
+        <h2 style="font-size:1.2rem;">🎯 Révision des points faibles</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeWeakModal()">Fermer ✕</button>
+      </div>
+      <div id="weakContent"></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR (DESKTOP) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">Sβ</div>
+        <div class="brand-info">
+          <h1>Pharmatrix 3A</h1>
+          <span>Strepto • Pneumo • Entéro (P1)</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="ico">📊</span> Tableau de bord</button>
+        <button class="nav-btn" data-tab="course" onclick="switchTab('course')"><span class="ico">📖</span> Cours & Cloze</button>
+        <button class="nav-btn" data-tab="tables" onclick="switchTab('tables')"><span class="ico">📋</span> Tableaux interactifs</button>
+        <button class="nav-btn" data-tab="flashcards" onclick="switchTab('flashcards')"><span class="ico">🃏</span> Flashcards SRS</button>
+        <button class="nav-btn" data-tab="quiz" onclick="switchTab('quiz')"><span class="ico">🩺</span> QCM & Cas cliniques</button>
+        <button class="nav-btn" data-tab="games" onclick="switchTab('games')"><span class="ico">🎮</span> Mini-jeux (3)</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong>Raccourcis clavier :</strong>
+        <div class="kbd-hint">
+          <span class="kbd">Espace</span> Retourner
+          <span class="kbd">← →</span> Naviguer
+          <span class="kbd">1-4</span> Répondre
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="topbar-title" id="topbarTitle">📊 Tableau de bord & Progression</span>
+        </div>
+        <div class="topbar-actions">
+          <div class="xp-pill" id="xpPill">⭐ Niv. 1 • 0 XP</div>
+          <button class="icon-btn" id="modeSwitchBtn" onclick="toggleDeviceMode()" title="Changer d'interface">📱 Mobile</button>
+          <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Mode sombre / clair">🌙</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- =================================================================
+             ONGLET 1 : TABLEAU DE BORD
+             ================================================================= -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">🧬 Streptococcus, Pneumococcus, Enterococcus — Partie 1</h2>
+                <p style="font-size:0.84rem;color:var(--text-muted);">BCC1 / UE1.2 / EC3 • Pr. Romond • 30/10/2026 • Diagnostic bactériologique</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-danger btn-sm" onclick="openWeakModal()">🎯 Réviser mes points faibles (<span id="weakCount">0</span>)</button>
+                <button class="btn btn-secondary btn-sm" onclick="exportProgress()">⬇️ Export JSON</button>
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                  ⬆️ Import JSON
+                  <input type="file" accept="application/json" style="display:none" onchange="importProgress(event)" />
+                </label>
+              </div>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <div class="chapter-prog-head">
+                <span>Progression globale du cours</span>
+                <span id="globalPctText">0 %</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="globalPctBar" style="width:0%"></div></div>
+            </div>
+
+            <div class="grid-4 compact-2">
+              <div class="stat-card">
+                <span class="stat-label">🃏 Flashcards maîtrisées</span>
+                <span class="stat-value" id="statFc">0 / 0</span>
+                <span class="stat-sub">Répétition espacée</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">🩺 Score moyen QCM</span>
+                <span class="stat-value" id="statQcm">—</span>
+                <span class="stat-sub" id="statQcmCount">0 question répondue</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">📋 Tableaux complétés</span>
+                <span class="stat-value" id="statTables">0 / 7</span>
+                <span class="stat-sub">Mode Défi validé</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">🔥 Série (Streak)</span>
+                <span class="stat-value" id="statStreak">1 j</span>
+                <span class="stat-sub" id="statLevelSub">Niveau 1 — Externe</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">📈 Progression par grande partie</h3></div>
+              <div id="chapterProgressList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">🏆 Records Mini-jeux & Badges</h3></div>
+              <div class="grid-3" style="margin-bottom:14px;">
+                <div class="stat-card" style="padding:12px;">
+                  <span class="stat-label">🚪 Donjon</span>
+                  <span class="stat-value" style="font-size:1.25rem;" id="recDungeon">0/15</span>
+                </div>
+                <div class="stat-card" style="padding:12px;">
+                  <span class="stat-label">⚔️ RPG Boss</span>
+                  <span class="stat-value" style="font-size:1.25rem;" id="recRpg">0/5</span>
+                </div>
+                <div class="stat-card" style="padding:12px;">
+                  <span class="stat-label">🏃 Sprint</span>
+                  <span class="stat-value" style="font-size:1.25rem;" id="recRunner">0 m</span>
+                </div>
+              </div>
+              <div id="badgesList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             ONGLET 2 : COURS & CLOZE INTELLIGENT
+             ================================================================= -->
+        <section id="tab-course" class="tab-panel">
+          <div class="cloze-toolbar">
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:8px;">🧠 Masquage automatique par catégorie (Active Recall) :</div>
+            <div class="filter-checks">
+              <label class="filter-chip"><input type="checkbox" value="definitions" onchange="applyClozeFilters()" /> Définitions & Concepts clés</label>
+              <label class="filter-chip"><input type="checkbox" value="especes" onchange="applyClozeFilters()" /> Espèces, Genres & Groupes</label>
+              <label class="filter-chip"><input type="checkbox" value="chiffres" onchange="applyClozeFilters()" /> Chiffres, Tailles, Délais & %</label>
+              <label class="filter-chip"><input type="checkbox" value="pathologies" onchange="applyClozeFilters()" /> Pathologies & Signes cliniques</label>
+              <label class="filter-chip"><input type="checkbox" value="virulence" onchange="applyClozeFilters()" /> Virulence, Enzymes & Toxines</label>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <button class="manual-toggle" id="manualClozeBtn" onclick="toggleManualCloze()">✏️ Activer la sélection manuelle</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleAllCloze(true)">👁️‍🗨️ Tout cacher</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleAllCloze(false)">👁️ Tout révéler</button>
+              <button class="btn btn-secondary btn-sm" onclick="clearCustomClozes()">🗑️ Effacer mes trous perso</button>
+            </div>
+            <div id="manualHint" style="display:none;margin-top:8px;font-size:0.8rem;color:var(--warning);font-weight:600;">
+              Mode manuel actif : cliquez sur un mot ou sélectionnez un groupe de mots dans le cours pour créer/supprimer un trou personnalisé (sauvegardé automatiquement).
+            </div>
+          </div>
+
+          <div id="courseContainer"></div>
+        </section>
+
+        <!-- =================================================================
+             ONGLET 3 : TABLEAUX INTERACTIFS
+             ================================================================= -->
+        <section id="tab-tables" class="tab-panel">
+          <div class="subtabs" id="tableSelector"></div>
+          <div class="card" id="tableWorkspace"></div>
+        </section>
+
+        <!-- =================================================================
+             ONGLET 4 : FLASHCARDS SRS
+             ================================================================= -->
+        <section id="tab-flashcards" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h2 class="card-title">🃏 Flashcards — Répétition espacée</h2>
+                <select id="fcChapterFilter" class="icon-btn" onchange="initFlashcardQueue()">
+                  <option value="all">Tous les chapitres</option>
+                </select>
+              </div>
+              <span class="badge-pill" id="fcCounter">1 / 1</span>
+            </div>
+
+            <div class="fc-stage">
+              <div class="fc-card" id="fcCard" onclick="flipFlashcard()">
+                <div class="fc-face fc-front">
+                  <div class="fc-tag" id="fcChapterTag">Chapitre</div>
+                  <div class="fc-q" id="fcQuestion">Question</div>
+                  <div class="fc-hint">Cliquez (ou appuyez sur Espace) pour révéler la réponse</div>
+                </div>
+                <div class="fc-face fc-back">
+                  <div class="fc-tag">Réponse</div>
+                  <div class="fc-a" id="fcAnswer">Réponse</div>
+                  <div class="fc-hint">Auto-évaluez votre maîtrise ci-dessous</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-controls">
+              <button class="btn btn-secondary" onclick="prevFlashcard()">← Précédente</button>
+              <button class="btn btn-danger" onclick="rateFlashcard('hard')">🔴 À revoir (1)</button>
+              <button class="btn btn-warning" onclick="rateFlashcard('medium')">🟠 Moyen (2)</button>
+              <button class="btn btn-success" onclick="rateFlashcard('easy')">🟢 Maîtrisé (3)</button>
+              <button class="btn btn-secondary" onclick="nextFlashcard()">Suivante →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             ONGLET 5 : QUIZ, QCM, ASSOCIATION & CAS CLINIQUES
+             ================================================================= -->
+        <section id="tab-quiz" class="tab-panel">
+          <div class="subtabs">
+            <button class="subtab-btn active" onclick="switchQuizSub('qcm', this)">📝 QCM (simples & multiples)</button>
+            <button class="subtab-btn" onclick="switchQuizSub('match', this)">🔗 Association (Chrono)</button>
+            <button class="subtab-btn" onclick="switchQuizSub('cases', this)">🩺 Mini-cas cliniques</button>
+          </div>
+          <div id="quizWorkspace"></div>
+        </section>
+
+        <!-- =================================================================
+             ONGLET 6 : MINI-JEUX (HUB 3 JEUX)
+             ================================================================= -->
+        <section id="tab-games" class="tab-panel">
+          <div class="subtabs">
+            <button class="subtab-btn active" onclick="switchGameSub('dungeon', this)">🚪 1. Le Donjon des Portes</button>
+            <button class="subtab-btn" onclick="switchGameSub('rpg', this)">⚔️ 2. Combat RPG (Boss)</button>
+            <button class="subtab-btn" onclick="switchGameSub('runner', this)">🏃 3. Course d'obstacles</button>
+          </div>
+          <div id="gameWorkspace"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV (MODE TÉLÉPHONE) -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="ico">📊</span><span>Board</span></button>
+    <button class="bnav-btn" data-tab="course" onclick="switchTab('course')"><span class="ico">📖</span><span>Cours</span></button>
+    <button class="bnav-btn" data-tab="tables" onclick="switchTab('tables')"><span class="ico">📋</span><span>Tableaux</span></button>
+    <button class="bnav-btn" data-tab="flashcards" onclick="switchTab('flashcards')"><span class="ico">🃏</span><span>Cartes</span></button>
+    <button class="bnav-btn" data-tab="quiz" onclick="switchTab('quiz')"><span class="ico">🩺</span><span>Quiz</span></button>
+    <button class="bnav-btn" data-tab="games" onclick="switchTab('games')"><span class="ico">🎮</span><span>Jeux</span></button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       BASE DE DONNÉES PÉDAGOGIQUE EXHAUSTIVE (100 % DU PDF)
+       ========================================================================== */
+    const COURSE_DATA = {
+      chapters: [
+        { id: "c1", title: "I. Généralités, Familles & Habitat" },
+        { id: "c2", title: "II.A. Classifications (Brown, Lancefield, Biochimie, ARN 16S)" },
+        { id: "c3", title: "II.B. Caractères bactériologiques & Grands groupes" },
+        { id: "c4", title: "II.C. Streptococcus pyogenes : Historique, Habitat & Clinique" },
+        { id: "c5", title: "II.C. Virulence, Paroi Gram +, Sérotypes M & Toxines" }
+      ],
+
+      /* ---------------- COURS COMPLET AVEC BALISES CLOZE ---------------- */
+      sections: [
+        {
+          id: "s1", chapter: "c1",
+          title: "I. Généralités — Streptococcaceae et apparentés",
+          html: `
+            <p>Ce cours porte sur des <span class="cloze" data-cat="definitions">Cocci Gram +</span> pouvant être disposés <span class="cloze" data-cat="definitions">en chaînettes</span>. Contrairement aux Staphylocoques, ils possèdent une <span class="cloze" data-cat="definitions">catalase négative</span>. Ce sont des bactéries <span class="cloze" data-cat="definitions">aéro-anaérobies facultatives ou anaérobies strictes</span>. Sur gélose au sang, on observe une <span class="cloze" data-cat="definitions">petite colonie bombée blanchâtre</span>.</p>
+            <h4>A. Streptococcaceae et familles apparentées (pathogènes opportunistes ou émergents)</h4>
+            <ul>
+              <li><strong><span class="cloze" data-cat="especes">Aerococcaceae</span></strong> : impliquées dans des <span class="cloze" data-cat="pathologies">endocardites, méningites et infections urinaires</span>. Deux espèces principales : <span class="cloze" data-cat="especes">Aerococcus urinae</span> et <span class="cloze" data-cat="especes">Aerococcus viridans</span>.</li>
+              <li><strong><span class="cloze" data-cat="especes">Enterococcaceae</span></strong> : anciens streptocoques différenciés car leurs <span class="cloze" data-cat="definitions">exigences de culture sont très différentes</span>. Genre <span class="cloze" data-cat="especes">Enterococcus</span> (<span class="cloze" data-cat="especes">ex-groupe D de Lancefield</span>) : pathogène potentiel (opportuniste) à l'hôpital chez les <span class="cloze" data-cat="pathologies">personnes antibiosées</span>. Fortes capacités d'<span class="cloze" data-cat="virulence">antibiorésistance</span> ; ont émergé comme pathogènes alors qu'ils étaient considérés non pathogènes. Deux espèces : <span class="cloze" data-cat="especes">Enterococcus faecium</span> et <span class="cloze" data-cat="especes">Enterococcus faecalis</span> (présents notamment dans les <span class="cloze" data-cat="definitions">fromages</span>).</li>
+              <li><strong><span class="cloze" data-cat="especes">Leuconostococcaceae</span></strong> : présents dans les flores normales, notamment la <span class="cloze" data-cat="definitions">flore vaginale chez la femme</span>, mais retrouvés facilement dans des prélèvements pathologiques. Deux genres en émergence liés aux hospitalisations (ex. <span class="cloze" data-cat="pathologies">prématurés</span>) :
+                <ul>
+                  <li><span class="cloze" data-cat="especes">Leuconostoc</span> : isolement peu fréquent dans le <span class="cloze" data-cat="pathologies">sang, les plaies et les abcès</span>.</li>
+                  <li><span class="cloze" data-cat="especes">Weissella (Weisella)</span>.</li>
+                </ul>
+              </li>
+              <li><strong><span class="cloze" data-cat="especes">Streptococcaceae</span></strong> (n'inclut plus les entérocoques ni les leuconostocs) : deux genres majeurs :
+                <ul>
+                  <li><span class="cloze" data-cat="especes">Lactococcus</span> : utilisés pour produire des <span class="cloze" data-cat="definitions">protéines recombinantes</span>. Avantages des Gram + vs Gram - : gamme de <span class="cloze" data-cat="definitions">glycosylations</span> et <span class="cloze" data-cat="definitions">absence de lipopolysaccharides (LPS)</span> à éliminer. Rares infections liées à l'hôte ; présents en agroalimentaire.</li>
+                  <li><span class="cloze" data-cat="especes">Streptococcus</span> : espèces alimentaires comme <span class="cloze" data-cat="especes">Streptococcus thermophilus</span> (présent dans les <span class="cloze" data-cat="definitions">yaourts</span>, résiste très bien à la température et au pH). À l'inverse, d'autres souches du genre sont <span class="cloze" data-cat="definitions">très sensibles aux conditions de culture</span>.</li>
+                </ul>
+              </li>
+            </ul>
+            <h4>B. Habitat</h4>
+            <p><strong>1. Flore normale humaine :</strong></p>
+            <ul>
+              <li><strong>Voies respiratoires supérieures / cavité oropharyngée :</strong> <span class="cloze" data-cat="especes">Streptococcus pyogenes</span> (principalement humain, s'installe sur les <span class="cloze" data-cat="definitions">amygdales</span> → déclenche une <span class="cloze" data-cat="pathologies">angine</span>) et <span class="cloze" data-cat="especes">Streptococcus mutans</span> (genèse des <span class="cloze" data-cat="pathologies">caries</span> ; infections plus générales notamment chez les <span class="cloze" data-cat="pathologies">enfants atteints de mucoviscidose</span>).</li>
+              <li><strong>Intestin :</strong> entérocoques, leuconostocs (désormais autres familles), lactocoques et certains streptocoques dont <span class="cloze" data-cat="especes">Streptococcus agalactiae</span> (enjeu <span class="cloze" data-cat="pathologies">mère-enfant</span>).</li>
+              <li><strong>Vagin & arbre urinaire :</strong> <span class="cloze" data-cat="especes">Lactococcus</span>, <span class="cloze" data-cat="especes">Leuconostoc</span> et <span class="cloze" data-cat="especes">Aerococcus</span> (arbre urinaire), pouvant acquérir des facteurs de virulence.</li>
+            </ul>
+            <p><strong>2. Animaux et aliments :</strong> Animaux porteurs au niveau de l'<span class="cloze" data-cat="definitions">intestin</span> et de la <span class="cloze" data-cat="definitions">sphère ORL</span>. Aliments : <span class="cloze" data-cat="definitions">yaourts, bière, viande</span> (espèces très différentes malgré le même genre : Cocci Gram +, catalase négative, plutôt aéro-anaérobies).</p>
+          `
+        },
+        {
+          id: "s2", chapter: "c2",
+          title: "II.A. Classifications des Streptocoques",
+          html: `
+            <h4>1. Aspect de l'hémolyse : Classification de Brown</h4>
+            <p>Classification très ancienne et grossière (insuffisante seule), réalisée sur <span class="cloze" data-cat="definitions">gélose au sang natif (non « cuit »)</span> :</p>
+            <ul>
+              <li><strong><span class="cloze" data-cat="definitions">β-hémolyse</span> (lyse totale) :</strong> l'hémolysine diffuse dans le milieu → zone importante clarifiée autour de la colonie. Correspond aux groupes Lancefield : <span class="cloze" data-cat="especes">Groupe A (S. pyogenes)</span>, <span class="cloze" data-cat="especes">Groupe B (S. agalactiae)</span>, <span class="cloze" data-cat="especes">Groupe C (S. dysgalactiae, C et G)</span>.</li>
+              <li><strong><span class="cloze" data-cat="definitions">α-hémolyse</span> (lyse partielle) :</strong> aspect de <span class="cloze" data-cat="definitions">pigment vert</span> (début d'hémolyse mélangé aux pigments bactériens). Exemple majeur : <span class="cloze" data-cat="especes">Streptococcus pneumoniae</span> (vaccination actuelle ; <span class="cloze" data-cat="definitions">non groupable</span> car le polyoside de paroi n'induit pas d'anticorps facilement détectables).</li>
+              <li><strong><span class="cloze" data-cat="definitions">γ-hémolyse</span> (absence totale d'hémolyse) :</strong> <span class="cloze" data-cat="especes">Enterococcus</span>.</li>
+            </ul>
+
+            <h4>2. Groupage antigénique : Classification de Lancefield</h4>
+            <p>Travaux réalisés par Mme Lancefield au <span class="cloze" data-cat="chiffres">début du XXe siècle (années 1930)</span>. Architecture de la paroi (de l'intérieur vers l'extérieur) : cytosol → <span class="cloze" data-cat="definitions">muréine (peptidoglycane)</span> → <span class="cloze" data-cat="virulence">polyoside C (définit le groupe)</span> → <span class="cloze" data-cat="virulence">couche protéique (définit le type)</span> → parfois <span class="cloze" data-cat="virulence">capsule</span>.</p>
+            <p>Principe : extraction du <span class="cloze" data-cat="virulence">polyoside C</span> → injection à des <span class="cloze" data-cat="definitions">lapins</span> → obtention d'<span class="cloze" data-cat="definitions">immunsérum</span> → réaction avec les souches isolées → définition de <span class="cloze" data-cat="chiffres">18 groupes</span>. Le premier groupe caractérisé est le <span class="cloze" data-cat="especes">groupe A (S. pyogenes)</span>, d'où la double nomenclature.</p>
+            <ul>
+              <li><strong><span class="cloze" data-cat="especes">Groupe A (S. pyogenes)</span> :</strong> <span class="cloze" data-cat="pathologies">pharyngite (amygdales), angine (TROD en pharmacie), infection cutanée</span>.</li>
+              <li><strong><span class="cloze" data-cat="especes">Groupe B (S. agalactiae)</span> :</strong> <span class="cloze" data-cat="pathologies">septicémie néonatale et méningite</span> (dépistage anténatal chez la mère et traitement à la naissance).</li>
+              <li><strong><span class="cloze" data-cat="especes">Groupe C (S. equisimilis, S. dysgalactiae)</span> :</strong> <span class="cloze" data-cat="pathologies">endocardites, méningites, bactériémies</span>.</li>
+              <li><strong><span class="cloze" data-cat="especes">Groupe D (S. bovis, S. gallolyticus</span> — ancien groupe des entérocoques) :</strong> portage intestinal naturel ; prolifération en cas de <span class="cloze" data-cat="pathologies">polyarthrite ou de cancers</span> → translocation menant à une <span class="cloze" data-cat="pathologies">infection urinaire (plutôt S. gallolyticus)</span> ou une <span class="cloze" data-cat="pathologies">endocardite (plutôt S. bovis)</span>.</li>
+              <li><strong><span class="cloze" data-cat="especes">Groupe H (S. sanguis)</span> & <span class="cloze" data-cat="especes">Groupe K (S. salivarius)</span> :</strong> <span class="cloze" data-cat="pathologies">endocardites et caries</span>.</li>
+              <li><strong><span class="cloze" data-cat="especes">Non groupable (S. pneumoniae)</span> :</strong> <span class="cloze" data-cat="pathologies">méningites, otites, pneumonie</span> (sphère ORL).</li>
+            </ul>
+
+            <h4>3. Caractères biochimiques</h4>
+            <p>Plus difficile chez les Gram + que chez les entérobactéries : on <span class="cloze" data-cat="definitions">recherche directement des enzymes</span> (pas de fermentation classique). Utile en complément quand le prélèvement est difficile (galerie <span class="cloze" data-cat="definitions">Rapid ID 32 STREP</span> : ADH, βGLU, βGAR, βGUR, αGAL, PAL, RIB, MAN, SOR, LAC, VP, APPA, βGAL, PyrA, βNAG, GTA, HIP, GLYG, PUL, MAL).</p>
+
+            <h4>4. Séquençage de l'ARN 16S</h4>
+            <p>Développé fin XXe / début XXIe siècle : <span class="cloze" data-cat="chiffres">1500 paires de bases</span>, approche <span class="cloze" data-cat="definitions">polygénique</span>. Utilisé en recours lorsque la <span class="cloze" data-cat="definitions">spectrométrie de masse</span> bloque. Moins discriminant que le sérogroupage, mais important face aux émergences et à la mortalité non négligeable :</p>
+            <ul>
+              <li><strong>Groupe I</strong> (sérogroupe le plus intéressant) : <span class="cloze" data-cat="especes">S. pyogenes</span> (A, β), <span class="cloze" data-cat="especes">S. agalactiae</span> (B, β).</li>
+              <li><strong>Groupe II</strong> (ARN 16S pas plus discriminant : même sérogroupe et même hémolyse) : <span class="cloze" data-cat="especes">S. bovis</span> (D, α), <span class="cloze" data-cat="especes">S. equinus</span> (D, α).</li>
+              <li><strong>Groupe III</strong> (permet une identification positive et non par défaut) : <span class="cloze" data-cat="especes">S. pneumoniae</span> (ng, α).</li>
+              <li><strong>Viridans :</strong> <span class="cloze" data-cat="especes">S. oralis</span> (ng, α ou γ), <span class="cloze" data-cat="especes">S. anginosus</span> (A, C, F, G ou ng, α ou γ).</li>
+            </ul>
+          `
+        },
+        {
+          id: "s3", chapter: "c3",
+          title: "II.B. Caractères bactériologiques & 3 grands groupes pathogènes",
+          html: `
+            <h4>1. Caractères culturaux</h4>
+            <ul>
+              <li>Les streptocoques pathogènes sont des germes <span class="cloze" data-cat="definitions">exigeants et sensibles aux conditions nutritionnelles</span> (contrairement à <span class="cloze" data-cat="especes">S. thermophilus</span> et aux staphylocoques).</li>
+              <li>Nécessitent des <span class="cloze" data-cat="definitions">facteurs de croissance</span> → culture sur <span class="cloze" data-cat="definitions">gélose au sang</span>. <strong>Impossible de les cultiver sur milieu <span class="cloze" data-cat="definitions">Chapman</span>.</strong></li>
+              <li>Taille des colonies : petites, <span class="cloze" data-cat="chiffres">0,5 mm de diamètre</span> (vs <span class="cloze" data-cat="chiffres">1 à 2 mm</span> pour le staphylocoque) → parfois observation à la loupe.</li>
+              <li>Germes fragiles, <span class="cloze" data-cat="definitions">sensibles au froid</span> car adaptés à l'hôte humain régulé entre <span class="cloze" data-cat="chiffres">35 et 37 °C</span>.</li>
+            </ul>
+            <h4>2. Antigènes de paroi</h4>
+            <p>On distingue le <span class="cloze" data-cat="virulence">polyoside C</span> (groupe) et la couche protéique comportant la <span class="cloze" data-cat="virulence">protéine M</span> (responsable d'une grande partie de la virulence, séquences déterminant le type de virulence) ainsi que la <span class="cloze" data-cat="virulence">protéine T</span>.</p>
+            <h4>3. Les 3 grands groupes majeurs en pharmacie</h4>
+            <ul>
+              <li><strong><span class="cloze" data-cat="especes">S. pyogenes (SGA)</span></strong> : streptocoque β-hémolytique du groupe A (tout pharmacien doit savoir le définir ; traçage des angines par TROD).</li>
+              <li><strong><span class="cloze" data-cat="especes">S. agalactiae (SGB)</span></strong> : streptocoque β-hémolytique du groupe B (couple mère/enfant, prévention des infections néonatales).</li>
+              <li><strong><span class="cloze" data-cat="especes">S. pneumoniae</span></strong> : pneumocoque (profil vaccinal en évolution récente).</li>
+            </ul>
+          `
+        },
+        {
+          id: "s4", chapter: "c4",
+          title: "II.C. Streptococcus pyogenes (SGA) — Historique, Habitat, Pouvoir pathogène & Clinique",
+          html: `
+            <h4>1. Historique</h4>
+            <ul>
+              <li><strong>XIXe siècle & <span class="cloze" data-cat="definitions">Semmelweis (années 1880)</span> :</strong> mortalité féminine massive par <span class="cloze" data-cat="pathologies">fièvres puerpérales</span> dans les maternités (également liées aux ruptures prématurées des membranes). Les médecins disséquaient des cadavres sans se laver les mains et contaminaient la sphère vaginale et le bébé lors des épanchements sanguins de l'accouchement → décès en quelques heures ou jours.</li>
+              <li><strong><span class="cloze" data-cat="pathologies">Scarlatine maligne</span> :</strong> maladie partagée entre staphylocoques et streptocoques, à mortalité importante chez <em>S. pyogenes</em>.</li>
+              <li><strong><span class="cloze" data-cat="pathologies">Dermo-hypodermites nécrosantes (fasciites nécrosantes) / cellulites gangréneuses</span> :</strong> atteinte de l'épiderme, du derme, de la sous-couche et sous-muqueuse avec nécrose et dissémination.</li>
+              <li><strong><span class="cloze" data-cat="definitions">Pasteur (années 1880, Institut Pasteur)</span> :</strong> contrairement à son hypothèse, ces germes sont portés normalement chez l'homme → il existe une différence interne de virulence entre souches, et pour la fièvre puerpérale c'est la situation clinique qui déclenche la pathogénicité.</li>
+            </ul>
+
+            <h4>2. Habitat</h4>
+            <p>Espèce <span class="cloze" data-cat="definitions">strictement humaine (aucun réservoir animal connu)</span>, transmission interhumaine. Responsable de <span class="cloze" data-cat="chiffres">90 %</span> des infections streptococciques chez l'Homme. Double tropisme : <strong>oro-pharyngé</strong> (<span class="cloze" data-cat="pathologies">angine érythémato-pultacée</span>) et <strong>cutané</strong> (diagnostic différentiel avec le staphylocoque : <span class="cloze" data-cat="pathologies">impétigo, érysipèle</span> avec réponse immunitaire particulière, <span class="cloze" data-cat="pathologies">scarlatine</span>).</p>
+
+            <h4>3. Anatomie cutanée & Pouvoir pathogène</h4>
+            <p>Couches de la peau (de la superficie vers la profondeur) : <strong>Épiderme</strong> (couche cornée, kératinocytes) → <strong>Derme</strong> (tissu conjonctif, follicules pileux, glandes sébacées/sudorales, terminaisons nerveuses, vaisseaux) → <strong>Hypoderme</strong> (tissus graisseux, vaisseaux) + <strong>Fascia superficialis</strong> (inconstant) → <strong>Aponévrose</strong> → <strong>Muscle</strong>.</p>
+            <ul>
+              <li><strong><span class="cloze" data-cat="pathologies">DHB = Érysipèle = Cellulite</span> :</strong> superficiel (épiderme + un peu derme, rouge, lié aux anticorps générés), <span class="cloze" data-cat="definitions">sans atteinte de l'aponévrose superficielle</span>.</li>
+              <li><strong><span class="cloze" data-cat="pathologies">DHBN (Necrotising cellulitis) / Dermo-hypodermite</span> :</strong> nécrose du tissu conjonctif/derme et adipeux, <span class="cloze" data-cat="definitions">sans atteinte de l'aponévrose superficielle</span>.</li>
+              <li><strong><span class="cloze" data-cat="pathologies">Fasciite nécrosante (Necrotising fasciitis)</span> :</strong> <span class="cloze" data-cat="definitions">avec nécrose de l'aponévrose superficielle</span> et dégradation complète du tissu cellulaire, pouvant atteindre le muscle (<span class="cloze" data-cat="pathologies">myosite</span>). Terrain fréquent : <span class="cloze" data-cat="pathologies">diabète + plaie mal traitée</span>. Prise en charge : mise en <span class="cloze" data-cat="definitions">aérobiose</span> (exposition jusqu'au muscle), drainage et irrigation avec un <span class="cloze" data-cat="definitions">liquide oxygéné</span>.</li>
+            </ul>
+            <p><strong>Complications post-infectieuses non suppuratives</strong> (spécifiques du SGA, <span class="cloze" data-cat="definitions">absentes chez les staphylocoques</span>) : <span class="cloze" data-cat="pathologies">Rhumatisme articulaire aigu (RAA)</span> (complications cardiologiques graves, autrefois chez les enfants de <span class="cloze" data-cat="chiffres">5 à 7 ans</span> → mortalité chez le jeune adulte), <span class="cloze" data-cat="pathologies">Glomérulonéphrite aiguë (GNA)</span> et <span class="cloze" data-cat="pathologies">Chorée de Sydenham</span>.</p>
+
+            <h4>4. Tableaux cliniques</h4>
+            <ul>
+              <li><strong><span class="cloze" data-cat="pathologies">Angine</span> :</strong> incubation courte de <span class="cloze" data-cat="chiffres">2 à 4 jours</span> (fenêtre du TROD en pharmacie). Forme <span class="cloze" data-cat="pathologies">érythémato-pultacée</span> (points blancs diffus sur fond rouge, parfois fausse membrane brisée), <span class="cloze" data-cat="pathologies">fièvre</span> (critère décisionnel pour le TROD), <span class="cloze" data-cat="pathologies">dysphagie</span>, amygdales rouges/gonflées avec enduit blanchâtre, parfois <span class="cloze" data-cat="pathologies">abcès amygdalien</span> (chaînettes visibles). Complications locorégionales : <span class="cloze" data-cat="pathologies">adénite cervicale</span> (ganglion enflammé/augmenté de volume), <span class="cloze" data-cat="pathologies">phlegmon</span> (infection grave et diffuse des tissus profonds du cou avec pus), <span class="cloze" data-cat="pathologies">sinusite</span> (n'exclut pas SGA) et <span class="cloze" data-cat="pathologies">mastoïdite</span>.</li>
+              <li><strong><span class="cloze" data-cat="pathologies">Scarlatine</span> :</strong> mécanisme toxique, surtout chez l'enfant. Éruption <span class="cloze" data-cat="chiffres">2 jours (24 à 48h)</span> après le début de l'angine. Début brusque : fièvre à <span class="cloze" data-cat="chiffres">39-40 °C</span>, frissons, douleurs pharyngées, vomissements. <span class="cloze" data-cat="pathologies">Exanthème maculeux sans intervalle de peau saine</span> prédominant aux <span class="cloze" data-cat="pathologies">plis de flexion</span>, <span class="cloze" data-cat="pathologies">glossite d'évolution cyclique</span>, puis <span class="cloze" data-cat="pathologies">desquamation post-éruptive en lambeaux</span> aux extrémités. Les <span class="cloze" data-cat="definitions">formes frustes</span> sont fréquentes suite à l'usage abusif d'antibiotiques.</li>
+              <li><strong><span class="cloze" data-cat="pathologies">Infections cutanées</span> :</strong> incubation variable et plus longue (ex. <span class="cloze" data-cat="pathologies">impétigo</span> → traçage du porteur source difficile), souvent <span class="cloze" data-cat="definitions">double portage cutané + gorge (amygdales)</span>. Formes invasives (<span class="cloze" data-cat="pathologies">pyodermite, DHBN</span>) : symptomatologie aiguë (fièvre, signes locaux), parfois fruste au début puis bascule très rapide vers un <span class="cloze" data-cat="pathologies">SCTS ou le décès</span> (mortalité très élevée).</li>
+            </ul>
+          `
+        },
+        {
+          id: "s5", chapter: "c5",
+          title: "II.C. Facteurs de virulence, Paroi Gram +, Sérotypes M & Toxines",
+          html: `
+            <h4>5. Facteurs de virulence (3 axes)</h4>
+            <ul>
+              <li><strong>Adhésion & inhibition de la phagocytose :</strong> <span class="cloze" data-cat="virulence">protéine M</span> (couche après les polyosides) et <span class="cloze" data-cat="virulence">capsule d'acide hyaluronique</span> (« colle cellulaire »).</li>
+              <li><strong>Dissémination tissulaire (enzymes) :</strong> <span class="cloze" data-cat="virulence">hyaluronidase</span>, <span class="cloze" data-cat="virulence">streptokinase</span> (utilisée contre les caillots dans les AVC), cystéines protéases <span class="cloze" data-cat="virulence">SpeB</span>, <span class="cloze" data-cat="virulence">DNAses A-D</span> (variabilité antigénique).</li>
+              <li><strong>Toxicité systémique :</strong> <span class="cloze" data-cat="virulence">streptolysines O et S</span> (recherche d'anticorps anti-streptolysine), toxines érythrogènes / exotoxines pyrogènes <span class="cloze" data-cat="virulence">SpeA, SpeB, SpeC</span> (effet superantigène pour SpeA et SpeC), et <span class="cloze" data-cat="virulence">Ssa</span> (Superantigène du SGA).</li>
+            </ul>
+
+            <h4>6. Protéine M, Typage M et complications post-streptococciques</h4>
+            <p>La protéine M est codée par le <span class="cloze" data-cat="virulence">gène emm</span> (<span class="cloze" data-cat="chiffres">160 génotypes</span>). Structure : <span class="cloze" data-cat="definitions">2 chaînes peptidiques surenroulées</span> formant une tige centrale hélicoïdale ; la diversité antigénique siège à l'extrémité <span class="cloze" data-cat="definitions">N-terminale</span>. Le typage M est la base de l'épidémiologie des SGA, mais <span class="cloze" data-cat="chiffres">35 à 45 %</span> des souches sont <span class="cloze" data-cat="definitions">non typables</span>.</p>
+            <ul>
+              <li><strong>Angines :</strong> <span class="cloze" data-cat="especes">M1, M3</span> (prévalents en France) ; M5, M16, M18 (peu prévalents en France).</li>
+              <li><strong>Infections cutanées :</strong> <span class="cloze" data-cat="especes">M49, M52, M55, M59, M61</span> (peu présents en France).</li>
+              <li><strong>RAA :</strong> absent en France grâce au traçage, sauf <span class="cloze" data-cat="especes">M12</span> (fréquent en France) et <span class="cloze" data-cat="especes">M18</span>. Épidémie célèbre à <span class="cloze" data-cat="definitions">Salt Lake City (milieu des années 1980)</span> liée à des pratiques religieuses et un usage inadapté des antibiotiques.</li>
+              <li><strong>GNA :</strong> <span class="cloze" data-cat="especes">M12</span> (portage amygdalien possible) et <span class="cloze" data-cat="especes">M49</span>.</li>
+              <li><strong>Fasciites & SCTS :</strong> <span class="cloze" data-cat="especes">M1, M3</span> (comme les angines), ainsi que M28 et M89 (moins présents).</li>
+            </ul>
+
+            <h4>7. Rappel de la paroi d'un Gram +</h4>
+            <p>De l'intérieur vers l'extérieur : bicouche phospholipidique (membrane cytoplasmique) → peptidoglycane + protéoglycanes + acides téichoïques et lipotéichoïques + polysaccharide C → capsule d'acide hyaluronique. Les <span class="cloze" data-cat="virulence">protéines G et F</span> restent incluses <em>dans</em> la capsule d'acide hyaluronique, alors que la <span class="cloze" data-cat="virulence">protéine M</span> (issue de la bicouche lipidique) <span class="cloze" data-cat="definitions">dépasse de la capsule</span> (ainsi que T et R sur le schéma général).</p>
+
+            <h4>8. Toxines et Exoenzymes</h4>
+            <ul>
+              <li><strong>Toxines cytolytiques (<span class="cloze" data-cat="virulence">SLO et SLS</span>) :</strong> formation de <span class="cloze" data-cat="virulence">pores</span> → nécrose tissulaire ; responsables de la <span class="cloze" data-cat="definitions">β-hémolyse de Brown</span> ; recherche d'anticorps circulants.</li>
+              <li><strong>Exoenzymes (dissémination tissulaire) :</strong>
+                <ul>
+                  <li><span class="cloze" data-cat="virulence">Streptokinases A, B et C</span> : activité <span class="cloze" data-cat="virulence">fibrinolytique par activation du plasminogène</span>.</li>
+                  <li><span class="cloze" data-cat="virulence">Hyaluronidase</span> : détruit l'acide hyaluronique.</li>
+                  <li><span class="cloze" data-cat="virulence">DNAses (streptodornases)</span>.</li>
+                  <li><span class="cloze" data-cat="virulence">C5a peptidase</span> : activateur du complément (selon le cours).</li>
+                </ul>
+              </li>
+              <li><strong>Exotoxines pyrogènes & superantigènes :</strong> <span class="cloze" data-cat="virulence">Spe A, B, C</span> (et D, E, F, G, H, I, J), <span class="cloze" data-cat="virulence">Ssa</span> (Streptococcal SuperAntigen, entérotoxine proche des entérotoxines staphylococciques B et C), <span class="cloze" data-cat="virulence">SMEZ</span> (Streptococcal Mitogenic Exotoxin).</li>
+              <li><strong><span class="cloze" data-cat="virulence">SpeA et SpeC</span> :</strong> codées par des <span class="cloze" data-cat="definitions">gènes phagiques (viraux)</span> → produites seulement par certaines souches de SGA. Associées aux infections les plus sévères : stimulation massive des <span class="cloze" data-cat="virulence">lymphocytes T (+++)</span> → polarisation <span class="cloze" data-cat="virulence">Th1</span> → libération massive de cytokines (<span class="cloze" data-cat="virulence">TNFα, interleukines</span>) → réaction fébrile, nécrotique et inflammatoire.</li>
+              <li><strong>Autres superantigènes :</strong> toxine/souche <span class="cloze" data-cat="virulence">F</span> d'origine <span class="cloze" data-cat="definitions">chromosomique</span> (pas de curage contrairement aux gènes phagiques) ; <span class="cloze" data-cat="virulence">Ssa</span>.</li>
+              <li><strong><span class="cloze" data-cat="virulence">SpeB</span> (toxine érythrogène B / cystéine protéase) :</strong> gène <span class="cloze" data-cat="definitions">chromosomique présent dans toutes les souches</span>, activité cytotoxique, production très importante dans les infections sévères.</li>
+            </ul>
+            <div class="alert-box">
+              ⚠️ ATTENTION (Remarque capitale) : La présence de toxines, même en association, NE SUFFIT PAS pour déclencher des lésions nécrotiques ou un syndrome de choc toxique. L'influence de l'hôte et son état basal sont déterminants.
+            </div>
+          `
+        }
+      ],
+
+      /* ---------------- TABLEAUX INTERACTIFS (7 TABLEAUX) ---------------- */
+      tables: [
+        {
+          id: "t1", title: "1. Familles apparentées",
+          subtitle: "Streptococcaceae et familles voisines (Cocci Gram +, catalase -)",
+          headers: ["Famille", "Genres / Espèces", "Habitat / Contexte", "Intérêt clinique ou industriel"],
+          rows: [
+            ["Aerococcaceae", "A. urinae, A. viridans", "Arbre urinaire / flore vaginale", "Endocardites, méningites, infections urinaires"],
+            ["Enterococcaceae", "Enterococcus (ex-D) : E. faecium, E. faecalis", "Intestin, fromages, hôpital (antibiosés)", "Opportunistes nosocomiaux, forte antibiorésistance"],
+            ["Leuconostococcaceae", "Leuconostoc, Weissella", "Flore vaginale, intestin, prématurés", "Émergents à l'hôpital ; sang, plaies, abcès"],
+            ["Streptococcaceae (Lacto)", "Lactococcus", "Vagin, intestin, agroalimentaire", "Protéines recombinantes (glycosylation, sans LPS) ; rares infections"],
+            ["Streptococcaceae (Strepto)", "Streptococcus (ex. S. thermophilus)", "Yaourts, flore ORL/intestinale, animaux", "S. thermophilus résiste T°/pH ; pathogènes très exigeants"]
+          ]
+        },
+        {
+          id: "t2", title: "2. Hémolyse (Brown)",
+          subtitle: "Classification sur gélose au sang natif (non cuit)",
+          headers: ["Type d'hémolyse", "Aspect sur gélose au sang", "Espèces / Groupes associés", "Remarque clé"],
+          rows: [
+            ["β-hémolyse", "Lyse totale, zone clarifiée importante", "Groupe A (S. pyogenes), B (S. agalactiae), C/G (S. dysgalactiae)", "Due à la diffusion des streptolysines (SLO/SLS)"],
+            ["α-hémolyse", "Lyse partielle, reflet verdâtre (pigments)", "S. pneumoniae, S. bovis, S. equinus, S. oralis", "S. pneumoniae est non groupable (vaccin actuel)"],
+            ["γ-hémolyse", "Absence totale d'hémolyse", "Enterococcus (et certains Viridans)", "Ancien groupe D, désormais famille Enterococcaceae"]
+          ]
+        },
+        {
+          id: "t3", title: "3. Lancefield (18 groupes)",
+          subtitle: "Groupage antigénique basé sur le polyoside C (années 1930)",
+          headers: ["Groupe", "Espèces principales", "Pathologies associées", "Point clinique clé"],
+          rows: [
+            ["Groupe A", "S. pyogenes", "Pharyngite, angine, infections cutanées", "Orientation diagnostique par TROD en pharmacie"],
+            ["Groupe B", "S. agalactiae", "Septicémie néonatale, méningite", "Dépistage portage anténatal chez la mère, traité à la naissance"],
+            ["Groupe C", "S. equisimilis, S. dysgalactiae", "Endocardites, méningites, bactériémies", "β-hémolytique (groupes C et G)"],
+            ["Groupe D", "S. bovis, S. gallolyticus", "Infections urinaires (S. gallolyticus), endocardites (S. bovis)", "Translocation intestinale si polyarthrite ou cancers"],
+            ["Groupe H", "S. sanguis", "Endocardites, caries", "Flore buccale"],
+            ["Groupe K", "S. salivarius", "Endocardites, caries", "Flore buccale"],
+            ["Non groupable", "S. pneumoniae", "Méningites, otites, pneumonie", "Polyoside de paroi n'induit pas d'Ac facilement détectables"]
+          ]
+        },
+        {
+          id: "t4", title: "4. Séquençage ARN 16S",
+          subtitle: "1500 paires de bases — Complément à la spectrométrie de masse",
+          headers: ["Groupe ARN 16S", "Espèces", "Sérogroupe", "Hémolyse", "Intérêt diagnostique"],
+          rows: [
+            ["Groupe I", "S. pyogenes / S. agalactiae", "A / B", "β / β", "Le sérogroupe est le plus intéressant"],
+            ["Groupe II", "S. bovis / S. equinus", "D / D", "α / α", "Pas plus discriminant que le sérogroupage"],
+            ["Groupe III", "S. pneumoniae", "Non groupable (ng)", "α", "Permet de poser l'identification (non par défaut)"],
+            ["Viridans", "S. oralis / S. anginosus", "ng / A, C, F, G ou ng", "α ou γ", "Hétérogène sur le sérogroupage"]
+          ]
+        },
+        {
+          id: "t5", title: "5. Pathologies du SGA",
+          subtitle: "Catégories cliniques et niveaux d'atteinte cutanée de S. pyogenes",
+          headers: ["Catégorie", "Pathologies", "Niveau / Mécanisme"],
+          rows: [
+            ["Superficielle", "Angine, impétigo, érysipèle, vaginite post-partum, infection de plaies", "Pas de dissémination importante ; érysipèle = sans atteinte aponévrose"],
+            ["Profonde", "Bactériémie, DHBN, fasciite nécrosante, myosite, arthrite, méningite, pneumonie, péricardite", "Nécrose jusqu'à l'aponévrose (fasciite) ou muscle (myosite) ; accès ATB difficile"],
+            ["Toxique", "Scarlatine, Syndrome du choc toxique streptococcique (SCTS)", "Exotoxines pyrogènes / superantigènes (SpeA, SpeC, Ssa)"],
+            ["Post-infectieuse non suppurative", "RAA, Glomérulonéphrite aiguë (GNA), Chorée de Sydenham", "Absentes chez les staphylocoques ; prévention par traçage TROD"]
+          ]
+        },
+        {
+          id: "t6", title: "6. Sérotypes M (gène emm)",
+          subtitle: "160 génotypes — 35 à 45 % des souches non typables",
+          headers: ["Pathologie", "Sérotypes M associés", "Épidémiologie / Remarque"],
+          rows: [
+            ["Angines", "M1, M3 (et M5, M16, M18)", "M1 et M3 prévalents en France ; M5/16/18 rares"],
+            ["Infections cutanées", "M49, M52, M55, M59, M61", "Peu présents en France"],
+            ["RAA", "M12, M18", "Quasi absent en France (sauf M12 fréquent) ; épidémie Salt Lake City (années 80)"],
+            ["GNA", "M12, M49", "M12 peut être en portage amygdalien"],
+            ["Fasciites & SCTS", "M1, M3 (et M28, M89)", "Mêmes types majeurs (M1, M3) que les angines"]
+          ]
+        },
+        {
+          id: "t7", title: "7. Toxines & Exoenzymes SGA",
+          subtitle: "Facteurs cytolytiques, de diffusion et superantigènes",
+          headers: ["Facteur", "Origine génétique / Classe", "Mécanisme d'action", "Conséquence clinique"],
+          rows: [
+            ["SLO et SLS", "Toxines cytolytiques", "Formation de pores membranaires", "Nécrose tissulaire, β-hémolyse, Ac anti-SLO"],
+            ["Streptokinases A, B, C", "Exoenzymes", "Activation du plasminogène (fibrinolyse)", "Dissémination tissulaire (usage médical AVC)"],
+            ["Hyaluronidase / DNAses / C5a peptidase", "Exoenzymes", "Lyse acide hyaluronique / ADN (streptodornases) / Complément", "Diffusion tissulaire et échappement"],
+            ["SpeA et SpeC", "Gènes phagiques (viraux)", "Superantigènes : LcT +++ → Th1 → TNFα, IL", "Scarlatine, SCTS, choc fébrile et nécrotique"],
+            ["SpeB", "Gène chromosomique (toutes souches)", "Cystéine protéase cytotoxique", "Forte production dans les infections sévères"],
+            ["Ssa / Toxine F / SMEZ", "Superantigènes (F chromosomique)", "Ssa proche entérotoxines staph B/C ; SMEZ mitogène", "Hyper-inflammation (hôte indispensable)"]
+          ]
+        }
+      ],
+
+      /* ---------------- FLASHCARDS (30 CARTES EXHAUSTIVES) ---------------- */
+      flashcards: [
+        { id: "f1", chapter: "c1", q: "Quelle différence enzymatique fondamentale distingue les Streptocoques des Staphylocoques ?", a: "Les Streptocoques sont catalase NÉGATIVE (Cocci Gram +, souvent en chaînettes, aéro-anaérobies facultatifs ou anaérobies stricts), alors que les Staphylocoques sont catalase positive." },
+        { id: "f2", chapter: "c1", q: "Quelles sont les 2 espèces d'Aerococcaceae et leurs principales pathologies ?", a: "Aerococcus urinae et Aerococcus viridans → endocardites, méningites et infections urinaires." },
+        { id: "f3", chapter: "c1", q: "Pourquoi Enterococcus a-t-il été séparé des Streptocoques et quelles sont ses 2 espèces majeures ?", a: "Exigences de culture très différentes (ex-groupe D Lancefield). Espèces : E. faecium et E. faecalis (fromages, intestin). Opportunistes nosocomiaux chez les patients antibiosés, forte antibiorésistance." },
+        { id: "f4", chapter: "c1", q: "Quels sont les 2 genres émergents des Leuconostococcaceae et leur contexte clinique ?", a: "Leuconostoc (sang, plaies, abcès) et Weissella. Présents dans la flore vaginale normale, émergents chez les patients hospitalisés (ex. prématurés)." },
+        { id: "f5", chapter: "c1", q: "Pourquoi utilise-t-on Lactococcus pour produire des protéines recombinantes ?", a: "Avantages des Gram + vs Gram - : gamme de glycosylations disponible et absence de lipopolysaccharides (LPS) à éliminer." },
+        { id: "f6", chapter: "c1", q: "Quelle est la particularité de Streptococcus thermophilus ?", a: "Espèce alimentaire présente dans les yaourts qui résiste très bien à la température et au pH (à l'inverse des streptocoques pathogènes, très exigeants et fragiles)." },
+        { id: "f7", chapter: "c1", q: "Quel est le rôle pathogène de Streptococcus mutans ?", a: "Présent dans la cavité oropharyngée : responsable de la genèse des caries et d'infections plus générales notamment chez les enfants atteints de mucoviscidose." },
+        { id: "f8", chapter: "c2", q: "Sur quel milieu réalise-t-on la classification de Brown et quels sont ses 3 types d'hémolyse ?", a: "Sur gélose au sang natif (non cuit) : β-hémolyse (lyse totale, zone claire), α-hémolyse (lyse partielle, reflet vert), γ-hémolyse (absence d'hémolyse)." },
+        { id: "f9", chapter: "c2", q: "Pourquoi Streptococcus pneumoniae est-il « non groupable » chez Lancefield ?", a: "Parce que le polyoside présent au niveau de sa paroi n'induit pas d'anticorps facilement détectables." },
+        { id: "f10", chapter: "c2", q: "Sur quel antigène repose la classification de Lancefield (années 1930) et combien de groupes définit-elle ?", a: "Sur l'extraction du polyoside C de la paroi (injecté à des lapins → immunsérum). Elle définit 18 groupes. (La couche protéique au-dessus définit le type)." },
+        { id: "f11", chapter: "c2", q: "Quel est l'enjeu clinique de Streptococcus agalactiae (Groupe B) ?", a: "Septicémie néonatale et méningite. On dépiste un portage anténatal chez la mère pour le traiter au moment de la naissance." },
+        { id: "f12", chapter: "c2", q: "Quelles pathologies sont associées au Groupe D (S. bovis, S. gallolyticus) et dans quel contexte ?", a: "Portage intestinal naturel qui augmente en cas de polyarthrite ou de cancers → translocation menant à une infection urinaire (plutôt S. gallolyticus) ou une endocardite (plutôt S. bovis)." },
+        { id: "f13", chapter: "c2", q: "Quelles espèces appartiennent aux Groupes H et K de Lancefield et que provoquent-elles ?", a: "Groupe H : S. sanguis ; Groupe K : S. salivarius. Tous deux associés à des endocardites et des caries." },
+        { id: "f14", chapter: "c2", q: "Quelle est la taille de l'ARN 16S et quel est l'intérêt du Groupe III en séquençage 16S ?", a: "1500 paires de bases (approche polygénique). Le Groupe III (S. pneumoniae, ng, α) est intéressant car il permet une identification positive et non par défaut." },
+        { id: "f15", chapter: "c3", q: "Citez les caractères culturaux des streptocoques pathogènes (milieu, taille, température).", a: "Germes exigeants (facteurs de croissance) → gélose au sang (impossible sur Chapman). Petites colonies de 0,5 mm (vs 1-2 mm pour staphylocoque). Fragiles, sensibles au froid (optimum 35-37 °C)." },
+        { id: "f16", chapter: "c4", q: "Qu'a démontré Semmelweis dans les années 1880 à propos de S. pyogenes ?", a: "Que la mortalité massive par fièvres puerpérales venait du défaut de lavage des mains des médecins passant de la dissection de cadavres aux accouchements." },
+        { id: "f17", chapter: "c4", q: "Quel est le réservoir de S. pyogenes et quelle part des infections streptococciques humaines représente-t-il ?", a: "Strictement humain (aucun réservoir animal connu), transmission interhumaine. Il représente 90 % des infections streptococciques chez l'Homme." },
+        { id: "f18", chapter: "c4", q: "Différenciez Érysipèle (DHB), DHBN et Fasciite nécrosante selon l'atteinte de l'aponévrose.", a: "Érysipèle (DHB) : superficiel (épiderme/derme), sans atteinte de l'aponévrose. DHBN : nécrose tissu conjonctif/adipeux sans atteinte aponévrose. Fasciite nécrosante : nécrose DE l'aponévrose superficielle (pouvant aller jusqu'à la myosite)." },
+        { id: "f19", chapter: "c4", q: "Quelle est la prise en charge locale d'une fasciite nécrosante (souvent chez le diabétique) ?", a: "Mise en aérobiose chirurgicale (exposition jusqu'au muscle), drainage et irrigation avec un liquide oxygéné." },
+        { id: "f20", chapter: "c4", q: "Citez les 3 complications post-infectieuses non suppuratives du SGA (absentes chez le staphylocoque).", a: "1) Rhumatisme articulaire aigu (RAA, atteintes cardiaques, ex-enfants 5-7 ans), 2) Glomérulonéphrite aiguë (GNA), 3) Chorée de Sydenham." },
+        { id: "f21", chapter: "c4", q: "Décrivez le tableau clinique et l'incubation de l'angine à SGA.", a: "Incubation courte : 2 à 4 jours (fenêtre TROD). Angine érythémato-pultacée (points blancs sur fond rouge), fièvre, dysphagie, amygdales gonflées/rouges, parfois abcès amygdalien, adénite cervicale, phlegmon, sinusite ou mastoïdite." },
+        { id: "f22", chapter: "c4", q: "Décrivez le tableau clinique typique de la scarlatine.", a: "Éruption 2 jours (24-48h) après l'angine : fièvre 39-40 °C, frissons, vomissements, exanthème maculeux sans peau saine (plis de flexion), glossite cyclique, puis desquamation en lambeaux aux extrémités." },
+        { id: "f23", chapter: "c4", q: "Quelles sont les particularités des infections cutanées à SGA (impétigo, DHBN) ?", a: "Incubation variable et plus longue (traçage difficile), souvent double portage cutané + gorge (amygdales). Les formes invasives (pyodermite, DHBN) peuvent basculer très vite vers un SCTS ou le décès." },
+        { id: "f24", chapter: "c5", q: "Quels sont les 2 facteurs majeurs d'adhésion et d'inhibition de la phagocytose chez S. pyogenes ?", a: "La protéine M et la capsule d'acide hyaluronique (qui sert de « colle cellulaire »)." },
+        { id: "f25", chapter: "c5", q: "Décrivez la structure, la génétique et la limite du typage de la protéine M.", a: "Codée par le gène emm (160 génotypes). 2 chaînes peptidiques surenroulées (tige hélicoïdale), diversité antigénique à l'extrémité N-terminale. Limite : 35 à 45 % des souches sont non typables." },
+        { id: "f26", chapter: "c5", q: "Associez les sérotypes M majeurs : Angines/Fasciites, RAA, GNA.", a: "Angines & Fasciites/SCTS : M1 et M3. RAA : M12 et M18 (Salt Lake City années 80). GNA : M12 (portage amygdalien) et M49." },
+        { id: "f27", chapter: "c5", q: "Quelle est la position des protéines M, G et F par rapport à la capsule d'acide hyaluronique ?", a: "Les protéines G et F restent incluses DANS la capsule d'acide hyaluronique, tandis que la protéine M (ancrée dans la bicouche lipidique) DÉPASSE de la capsule." },
+        { id: "f28", chapter: "c5", q: "Quel est le mécanisme des streptolysines (SLO/SLS) et des streptokinases (A, B, C) ?", a: "SLO/SLS : formation de pores → nécrose tissulaire et β-hémolyse. Streptokinases : activité fibrinolytique par activation du plasminogène (utilisées dans les AVC)." },
+        { id: "f29", chapter: "c5", q: "Comparez l'origine génétique et le mécanisme de SpeA/SpeC vs SpeB.", a: "SpeA et SpeC : gènes phagiques (certaines souches seulement), superantigènes activant LcT +++ → Th1 → TNFα/IL. SpeB : gène chromosomique (toutes les souches), cystéine protéase cytotoxique." },
+        { id: "f30", chapter: "c5", q: "La présence de toxines (même combinées) suffit-elle à déclencher une nécrose ou un SCTS ?", a: "NON ! C'est l'influence de l'hôte et son état basal qui déterminent le déclenchement ou non des lésions nécrotiques ou du choc toxique." }
+      ],
+
+      /* ---------------- QCM (SIMPLES & MULTIPLES) ---------------- */
+      qcm: [
+        {
+          id: "q1", multi: false, chapter: "c1",
+          q: "Quel caractère biochimique permet de distinguer immédiatement un Streptocoque d'un Staphylocoque ?",
+          options: ["Gram négatif", "Catalase négative", "Oxydase positive", "Culture exclusive sur milieu Chapman"],
+          answer: [1],
+          exp: "Les Streptocoques sont des Cocci Gram + à catalase NÉGATIVE (contrairement aux Staphylocoques qui sont catalase positive) et ne poussent pas sur Chapman."
+        },
+        {
+          id: "q2", multi: true, chapter: "c1",
+          q: "Quelles propositions sont exactes concernant le genre Enterococcus ? (Plusieurs réponses)",
+          options: [
+            "Anciennement classé dans le groupe D de Lancefield",
+            "Comprend les espèces E. faecium et E. faecalis",
+            "Présente une β-hémolyse intense sur gélose au sang",
+            "Pathogène opportuniste nosocomial chez les patients antibiosés avec forte antibiorésistance"
+          ],
+          answer: [0, 1, 3],
+          exp: "Enterococcus est ex-groupe D, γ-hémolytique (pas d'hémolyse), inclut E. faecium et E. faecalis (présents aussi dans les fromages) et est un opportuniste hospitalier très résistant."
+        },
+        {
+          id: "q3", multi: false, chapter: "c1",
+          q: "Pourquoi Lactococcus est-il particulièrement intéressant pour produire des protéines recombinantes ?",
+          options: [
+            "Il possède une capsule d'acide hyaluronique protectrice",
+            "Il offre une gamme de glycosylations et ne possède pas de LPS à éliminer",
+            "Il résiste à 100 °C comme S. thermophilus",
+            "Il est strictement anaérobie"
+          ],
+          answer: [1],
+          exp: "En tant que Gram +, Lactococcus permet des glycosylations variées et évite l'étape d'élimination des lipopolysaccharides (LPS, présents chez les Gram -)."
+        },
+        {
+          id: "q4", multi: true, chapter: "c2",
+          q: "Concernant la classification antigénique de Lancefield : (Plusieurs réponses)",
+          options: [
+            "Elle repose sur le polyoside C de la paroi",
+            "Elle définit 18 groupes",
+            "S. pneumoniae appartient au groupe C",
+            "Elle a été élaborée dans les années 1930 en injectant le polyoside C à des lapins"
+          ],
+          answer: [0, 1, 3],
+          exp: "Lancefield (années 1930) utilise le polyoside C (18 groupes). S. pneumoniae est NON GROUPABLE car son polyoside n'induit pas d'Ac facilement détectables."
+        },
+        {
+          id: "q5", multi: false, chapter: "c2",
+          q: "L'isolement de Streptococcus bovis dans une hémoculture (endocardite) doit faire évoquer une translocation intestinale favorisée par :",
+          options: ["Une angine non traitée", "Une polyarthrite ou un cancer (notamment colorectal)", "Une rupture prématurée des membranes", "Une mucoviscidose infantile"],
+          answer: [1],
+          exp: "Les streptocoques du groupe D (S. bovis, S. gallolyticus) prolifèrent dans l'intestin en cas de polyarthrite ou de cancers, entraînant une translocation (endocardite plutôt S. bovis, IU plutôt S. gallolyticus)."
+        },
+        {
+          id: "q6", multi: false, chapter: "c3",
+          q: "Quelle est la taille typique d'une colonie de streptocoque pathogène sur gélose au sang ?",
+          options: ["0,5 mm de diamètre", "1 à 2 mm de diamètre", "3 à 5 mm de diamètre", "Invisible à la loupe"],
+          answer: [0],
+          exp: "Les streptocoques pathogènes forment de petites colonies de 0,5 mm (contre 1 à 2 mm pour les staphylocoques), nécessitant parfois une loupe."
+        },
+        {
+          id: "q7", multi: true, chapter: "c4",
+          q: "Quelles caractéristiques s'appliquent à la scarlatine à S. pyogenes ? (Plusieurs réponses)",
+          options: [
+            "Éruption apparaissant 24 à 48h après le début de l'angine",
+            "Fièvre élevée à 39-40 °C avec frissons et vomissements",
+            "Exanthème maculeux avec larges intervalles de peau saine",
+            "Glossite d'évolution cyclique et desquamation en lambeaux aux extrémités"
+          ],
+          answer: [0, 1, 3],
+          exp: "L'exanthème de la scarlatine est SANS séparation de peau saine, particulièrement marqué aux plis de flexion."
+        },
+        {
+          id: "q8", multi: false, chapter: "c4",
+          q: "Qu'est-ce qui distingue anatomiquement une fasciite nécrosante d'une dermo-hypodermite (DHBN sans fasciite) ?",
+          options: [
+            "L'atteinte de la couche cornée uniquement",
+            "La nécrose de l'aponévrose superficielle",
+            "La présence exclusive de staphylocoques",
+            "L'absence de fièvre"
+          ],
+          answer: [1],
+          exp: "La fasciite nécrosante se définit par la nécrose de l'aponévrose superficielle (pouvant s'étendre au muscle = myosite), absente dans l'érysipèle (DHB) et la DHBN simple."
+        },
+        {
+          id: "q9", multi: true, chapter: "c5",
+          q: "À propos de la protéine M de Streptococcus pyogenes : (Plusieurs réponses)",
+          options: [
+            "Elle est codée par le gène emm avec 160 génotypes",
+            "Elle reste enfouie à l'intérieur de la capsule d'acide hyaluronique comme G et F",
+            "35 à 45 % des souches sont non typables par le typage M",
+            "La diversité antigénique est majoritairement située à l'extrémité N-terminale"
+          ],
+          answer: [0, 2, 3],
+          exp: "Contrairement aux protéines G et F (incluses dans la capsule), la protéine M DÉPASSE de la capsule d'acide hyaluronique."
+        },
+        {
+          id: "q10", multi: true, chapter: "c5",
+          q: "Quelles affirmations sur les toxines de S. pyogenes sont exactes ? (Plusieurs réponses)",
+          options: [
+            "SpeA et SpeC sont portées par des gènes phagiques et ont un effet superantigène",
+            "SpeB est un gène chromosomique présent dans toutes les souches",
+            "La streptokinase active le plasminogène (activité fibrinolytique)",
+            "La présence de SpeA + SpeC suffit à elle seule à déclencher un choc toxique"
+          ],
+          answer: [0, 1, 2],
+          exp: "Attention : la présence de toxines, même en association, NE SUFFIT PAS à déclencher une nécrose ou un SCTS ; l'état basal de l'hôte est déterminant."
+        },
+        {
+          id: "q11", multi: false, chapter: "c5",
+          q: "Quels sérotypes M sont majoritairement associés à la fois aux angines en France et aux fasciites/SCTS ?",
+          options: ["M49 et M52", "M1 et M3", "M55 et M61", "M16 et M59"],
+          answer: [1],
+          exp: "Les sérotypes M1 et M3 sont prévalents en France dans les angines et également retrouvés dans les fasciites nécrosantes et SCTS (avec M28 et M89 moins présents)."
+        },
+        {
+          id: "q12", multi: false, chapter: "c4",
+          q: "Quelle est la durée d'incubation de l'angine à S. pyogenes correspondant à la fenêtre du TROD ?",
+          options: ["6 à 12 heures", "2 à 4 jours", "10 à 14 jours", "3 semaines"],
+          answer: [1],
+          exp: "L'angine à SGA a une incubation courte de 2 à 4 jours, période sur laquelle le pharmacien réalise le TROD."
+        }
+      ],
+
+      /* ---------------- ASSOCIATIONS (MATCHING) ---------------- */
+      matchSets: [
+        {
+          title: "Set 1 : Espèces ↔ Pathologies / Contextes",
+          pairs: [
+            ["S. pyogenes (Groupe A)", "Angine, scarlatine, RAA, fasciite (90 % infections)"],
+            ["S. agalactiae (Groupe B)", "Septicémie néonatale & dépistage anténatal"],
+            ["S. bovis / S. gallolyticus", "Endocardite / IU par translocation si cancer"],
+            ["S. mutans", "Caries & infections chez enfants mucoviscidosiques"],
+            ["Aerococcus urinae", "Endocardite, méningite, infection urinaire"],
+            ["S. pneumoniae", "Méningite, otite, pneumonie (non groupable, α)"]
+          ]
+        },
+        {
+          title: "Set 2 : Virulence & Toxines ↔ Mécanismes",
+          pairs: [
+            ["SLO et SLS", "Formation de pores → nécrose & β-hémolyse"],
+            ["Streptokinases A, B, C", "Fibrinolyse par activation du plasminogène"],
+            ["SpeA et SpeC", "Gènes phagiques, superantigènes (LcT +++, Th1, TNFα)"],
+            ["SpeB", "Gène chromosomique (toutes souches), cystéine protéase"],
+            ["Capsule acide hyaluronique", "Adhésion (« colle cellulaire ») & antiphagocytose"],
+            ["Protéine M (gène emm)", "Dépasse la capsule, 160 génotypes, extrémité N-term"]
+          ]
+        }
+      ],
+
+      /* ---------------- MINI-CAS CLINIQUES ---------------- */
+      clinicalCases: [
+        {
+          id: "cas1",
+          title: "Cas n°1 — Enfant de 6 ans à l'officine",
+          vignette: "Un enfant de 6 ans présente depuis 48h une angine fébrile brutale à 39,5 °C avec vomissements et dysphagie. Ce matin apparaît un exanthème maculeux rouge vif sans intervalle de peau saine, très marqué aux plis des coudes et de l'aine, ainsi qu'une glossite.",
+          question: "Quel diagnostic évoquez-vous et quel mécanisme est en cause ?",
+          options: [
+            "Scarlatine à S. pyogenes due aux exotoxines pyrogènes (SpeA/SpeC)",
+            "Impétigo à S. agalactiae dû à la C5a peptidase",
+            "Érysipèle à Enterococcus faecalis dû au polyoside C",
+            "Infection à S. mutans sans composante toxique"
+          ],
+          correct: 0,
+          exp: "Tableau classique de scarlatine à SGA : 24-48h après une angine, fièvre 39-40 °C, exanthème sans peau saine aux plis de flexion, glossite cyclique, suivie d'une desquamation en lambeaux. Mécanisme toxique (SpeA/SpeC)."
+        },
+        {
+          id: "cas2",
+          title: "Cas n°2 — Patient diabétique aux urgences",
+          vignette: "Un patient diabétique consulte pour une plaie du membre inférieur mal soignée qui s'est brutalement aggravée avec fièvre élevée, douleur intense et nécrose profonde atteignant l'aponévrose superficielle et menaçant le muscle.",
+          question: "De quelle atteinte s'agit-il et quel est le principe de la prise en charge chirurgicale ?",
+          options: [
+            "Érysipèle (DHB) : pansement occlusif simple",
+            "Fasciite nécrosante (risque de myosite/SCTS) : mise en aérobiose jusqu'au muscle, drainage et irrigation au liquide oxygéné",
+            "DHBN sans atteinte aponévrotique : abstention chirurgicale",
+            "Rhumatisme articulaire aigu : corticothérapie isolée"
+          ],
+          correct: 1,
+          exp: "L'atteinte de l'aponévrose superficielle définit la fasciite nécrosante (pouvant évoluer vers myosite, SCTS ou décès). Le traitement impose l'exposition chirurgicale en aérobiose jusqu'au muscle, drainage et lavage oxygéné."
+        },
+        {
+          id: "cas3",
+          title: "Cas n°3 — Endocardite chez un patient de 68 ans",
+          vignette: "Un patient de 68 ans est hospitalisé pour une endocardite infectieuse. Les hémocultures isolent un Cocci Gram + catalase négative, α-hémolytique, appartenant au groupe D de Lancefield (S. bovis).",
+          question: "Quelle pathologie sous-jacente ce germe doit-il faire rechercher ?",
+          options: [
+            "Une mucoviscidose non diagnostiquée",
+            "Un cancer (intestinal) ou une polyarthrite favorisant une translocation intestinale",
+            "Un portage vaginal anténatal",
+            "Une consommation de yaourt au S. thermophilus"
+          ],
+          correct: 1,
+          exp: "S. bovis et S. gallolyticus (groupe D) prolifèrent dans l'intestin en cas de cancer ou de polyarthrite, entraînant une translocation (endocardite plutôt S. bovis, infection urinaire plutôt S. gallolyticus)."
+        },
+        {
+          id: "cas4",
+          title: "Cas n°4 — Prévention en maternité",
+          vignette: "Lors du suivi anténatal d'une femme enceinte, un prélèvement dépiste un streptocoque β-hémolytique du groupe B. L'équipe prévoit un traitement antibiotique au moment de l'accouchement.",
+          question: "Quel germe est ciblé et quelles complications néonatales prévient-on ?",
+          options: [
+            "S. pyogenes — Chorée de Sydenham",
+            "S. agalactiae — Septicémie néonatale et méningite",
+            "S. pneumoniae — Otite et pneumonie",
+            "Leuconostoc — Abcès amygdalien"
+          ],
+          correct: 1,
+          exp: "S. agalactiae (groupe B, β-hémolytique) est recherché en anténatal chez la mère et traité à la naissance pour prévenir la septicémie néonatale et la méningite."
+        },
+        {
+          id: "cas5",
+          title: "Cas n°5 — Épidémiologie d'une complication post-angine",
+          vignette: "Un jeune patient présente des arthralgies inflammatoires et une atteinte cardiaque quelques semaines après une angine non tracée et non traitée. Le typage M identifie un sérotype fréquent en France également capable de donner des GNA en portage amygdalien.",
+          question: "Quel est ce sérotype M et quelle complication cardiaque redoute-t-on ?",
+          options: [
+            "Sérotype M12 — Rhumatisme articulaire aigu (RAA)",
+            "Sérotype M55 — Scarlatine maligne",
+            "Sérotype M28 — Impétigo bulleux",
+            "Sérotype M61 — Fièvre puerpérale"
+          ],
+          correct: 0,
+          exp: "Le sérotype M12 est fréquent en France et impliqué aussi bien dans le RAA (avec M18, épidémie de Salt Lake City) que dans la GNA (avec M49)."
+        }
+      ],
+
+      /* ---------------- QUESTIONS POUR LES MINI-JEUX ---------------- */
+      gamePool: [
+        { q: "Quelle est la réaction à la catalase des Streptocoques ?", opts: ["Négative", "Positive", "Variable selon pH", "Positive uniquement à 37°C"], a: 0, exp: "Tous les Streptocoques sont catalase négative (contrairement aux Staphylocoques)." },
+        { q: "Quel pourcentage des infections streptococciques humaines est dû à S. pyogenes ?", opts: ["25 %", "50 %", "90 %", "10 %"], a: 2, exp: "S. pyogenes est responsable de 90 % des infections streptococciques chez l'Homme." },
+        { q: "Quelle taille font les colonies de streptocoques pathogènes sur gélose au sang ?", opts: ["0,5 mm", "2 à 3 mm", "5 mm", "1,5 mm"], a: 0, exp: "Elles sont très petites (0,5 mm) contre 1-2 mm pour les staphylocoques." },
+        { q: "Combien de groupes définit la classification de Lancefield ?", opts: ["6", "12", "18", "24"], a: 2, exp: "Mme Lancefield a défini 18 groupes grâce au polyoside C." },
+        { q: "Quel type d'hémolyse caractérise Enterococcus ?", opts: ["α-hémolyse", "β-hémolyse", "γ-hémolyse (aucune)", "Double hémolyse"], a: 2, exp: "Enterococcus est γ-hémolytique (pas d'hémolyse du tout)." },
+        { q: "Quelle espèce est utilisée dans les yaourts et résiste bien à la température et au pH ?", opts: ["S. pyogenes", "S. thermophilus", "S. mutans", "S. agalactiae"], a: 1, exp: "S. thermophilus est une espèce alimentaire des yaourts très résistante." },
+        { q: "Quel médecin a démontré le lien entre lavage des mains et fièvres puerpérales dans les années 1880 ?", opts: ["Pasteur", "Brown", "Semmelweis", "Lancefield"], a: 2, exp: "Semmelweis a prouvé que les médecins transmettaient S. pyogenes des cadavres aux accouchées." },
+        { q: "Quelle est la durée d'incubation de l'angine à S. pyogenes ?", opts: ["2 à 4 jours", "7 à 10 jours", "12 heures", "3 semaines"], a: 0, exp: "L'incubation est courte : 2 à 4 jours (période de réalisation du TROD)." },
+        { q: "Combien de paires de bases comporte l'ARN 16S séquencé ?", opts: ["500 pb", "1500 pb", "3000 pb", "160 pb"], a: 1, exp: "L'ARN 16S fait 1500 paires de bases." },
+        { q: "Quel est le nombre de génotypes du gène emm (protéine M) ?", opts: ["18", "45", "160", "320"], a: 2, exp: "On dénombre 160 génotypes emm, et 35 à 45 % des souches sont non typables." },
+        { q: "Quelle protéine de paroi DÉPASSE de la capsule d'acide hyaluronique ?", opts: ["Protéine G", "Protéine F", "Protéine M", "Polyoside C"], a: 2, exp: "Les protéines G et F restent dans la capsule, seule la protéine M en dépasse." },
+        { q: "Quelle est l'origine génétique des superantigènes SpeA et SpeC ?", opts: ["Chromosomique obligatoire", "Gènes phagiques (viraux)", "Plasmide de résistance", "ADN mitochondrial"], a: 1, exp: "SpeA et SpeC sont codées par des gènes phagiques, donc présentes seulement chez certaines souches." },
+        { q: "Quel est le mécanisme d'action des streptokinases A, B et C ?", opts: ["Formation de pores", "Activation du plasminogène (fibrinolyse)", "Lyse de l'ADN", "Destruction de l'acide hyaluronique"], a: 1, exp: "Les streptokinases sont fibrinolytiques par activation du plasminogène (utilisées dans les AVC)." },
+        { q: "Quelle espèce provoque des caries et des infections chez les enfants mucoviscidosiques ?", opts: ["S. mutans", "S. bovis", "S. equisimilis", "A. viridans"], a: 0, exp: "S. mutans est cariogène et peut causer des infections générales chez les enfants atteints de mucoviscidose." },
+        { q: "Quel milieu de culture est IMPOSSIBLE pour faire pousser les streptocoques pathogènes ?", opts: ["Gélose au sang frais", "Milieu Chapman", "Gélose enrichie 37°C", "Milieu avec facteurs de croissance"], a: 1, exp: "Le milieu Chapman (sélectif des staphylocoques) ne permet pas la pousse des streptocoques." },
+        { q: "Dans la scarlatine, combien de temps après l'angine apparaît l'éruption ?", opts: ["2 jours (24-48h)", "7 jours", "14 jours", "6 heures"], a: 0, exp: "L'exanthème maculeux apparaît 24 à 48h après le début de l'angine." },
+        { q: "Quel sérotype M est responsable de l'épidémie de RAA à Salt Lake City avec M12 ?", opts: ["M18", "M49", "M52", "M89"], a: 0, exp: "M12 et M18 étaient impliqués dans le RAA (Salt Lake City, milieu années 80)." },
+        { q: "Quel germe est non groupable et α-hémolytique (Groupe III en ARN 16S) ?", opts: ["S. pneumoniae", "S. pyogenes", "S. agalactiae", "Enterococcus faecium"], a: 0, exp: "S. pneumoniae est α-hémolytique, non groupable et constitue le Groupe III en ARN 16S." }
+      ],
+
+      rpgBosses: [
+        { name: "Aerococcus urinae", icon: "🦠", hp: 60, attackName: "Infection urinaire & Endocardite", desc: "Famille Aerococcaceae" },
+        { name: "Enterococcus faecalis", icon: "🧀", hp: 75, attackName: "Antibiorésistance Nosocomiale", desc: "Ex-Groupe D • γ-hémolytique" },
+        { name: "S. pneumoniae", icon: "🫁", hp: 90, attackName: "Lyse α-hémolytique & Capsule Non-Groupable", desc: "Groupe III ARN 16S" },
+        { name: "S. agalactiae (SGB)", icon: "👶", hp: 100, attackName: "Septicémie Néonatale β-hémolytique", desc: "Groupe B de Lancefield" },
+        { name: "S. pyogenes (Boss Final)", icon: "🔥", hp: 130, attackName: "Orage Cytokinique SpeA/SpeC (TNFα + Th1)", desc: "SGA • Protéine M • Fasciite" }
+      ],
+
+      runnerPool: [
+        { q: "Les Streptocoques sont catalase NÉGATIVE.", ans: true, exp: "Vrai : contrairement aux Staphylocoques (catalase +)." },
+        { q: "Les streptocoques pathogènes poussent facilement sur milieu Chapman.", ans: false, exp: "Faux : impossible sur Chapman, ils exigent une gélose au sang." },
+        { q: "S. pyogenes possède un réservoir animal important.", ans: false, exp: "Faux : S. pyogenes est strictement humain." },
+        { q: "La protéine M dépasse de la capsule d'acide hyaluronique.", ans: true, exp: "Vrai : contrairement aux protéines G et F qui restent incluses dans la capsule." },
+        { q: "Enterococcus présente une β-hémolyse totale.", ans: false, exp: "Faux : Enterococcus est γ-hémolytique (aucune hémolyse)." },
+        { q: "SpeB est codée par un gène chromosomique présent dans toutes les souches de SGA.", ans: true, exp: "Vrai : contrairement à SpeA et SpeC qui sont phagiques." },
+        { q: "La présence de toxines suffit toujours à déclencher un choc toxique.", ans: false, exp: "Faux : l'état basal de l'hôte est déterminant." },
+        { q: "La fasciite nécrosante atteint et nécrose l'aponévrose superficielle.", ans: true, exp: "Vrai : contrairement à l'érysipèle (DHB) et à la DHBN simple." },
+        { q: "S. pneumoniae est classé dans le groupe A de Lancefield.", ans: false, exp: "Faux : S. pneumoniae est non groupable." },
+        { q: "Les colonies de streptocoques mesurent environ 0,5 mm de diamètre.", ans: true, exp: "Vrai : beaucoup plus petites que celles des staphylocoques (1-2 mm)." },
+        { q: "Lactococcus est utilisé pour produire des protéines recombinantes sans LPS.", ans: true, exp: "Vrai : avantage des Gram + sur les Gram -." },
+        { q: "L'exanthème de la scarlatine laisse de larges intervalles de peau saine.", ans: false, exp: "Faux : exanthème maculeux SANS séparation de peau saine." },
+        { q: "L'ARN 16S fait environ 1500 paires de bases.", ans: true, exp: "Vrai : séquençage polygénique sur 1500 pb." },
+        { q: "Les complications post-infectieuses (RAA, GNA) existent aussi chez les staphylocoques.", ans: false, exp: "Faux : elles sont spécifiques de S. pyogenes." },
+        { q: "La streptokinase possède une activité fibrinolytique via le plasminogène.", ans: true, exp: "Vrai : utilisée même en médecine contre les caillots d'AVC." }
+      ]
+    };
+
+    /* ==========================================================================
+       ÉTAT UTILISATEUR & PERSISTANCE LOCALSTORAGE
+       ========================================================================== */
+    const STORAGE_KEY = "pharmatrix_strepto_p1_v1";
+
+    const defaultState = () => ({
+      deviceMode: null,
+      darkMode: false,
+      xp: 0,
+      streak: 1,
+      lastVisit: new Date().toISOString().slice(0, 10),
+      fcStatus: {},          // { f1: 'easy'|'medium'|'hard' }
+      qcmHistory: {},        // { q1: true|false }
+      completedTables: [],   // ['t1', ...]
+      customClozes: {},      // { s1: ['mot1', ...] }
+      records: { dungeon: 0, rpg: 0, runner: 0 }
+    });
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = Object.assign(defaultState(), JSON.parse(raw));
+        const today = new Date().toISOString().slice(0, 10);
+        if (parsed.lastVisit !== today) {
+          const diff = (new Date(today) - new Date(parsed.lastVisit)) / 86400000;
+          parsed.streak = diff === 1 ? (parsed.streak || 1) + 1 : 1;
+          parsed.lastVisit = today;
+        }
+        return parsed;
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateHeaderAndDashboard();
+    }
+
+    function addXP(amount, msg) {
+      state.xp += amount;
+      saveState();
+      if (msg) showToast(`+${amount} XP • ${msg}`);
+    }
+
+    function getLevelInfo(xp) {
+      const lvl = Math.floor(xp / 150) + 1;
+      const titles = ["Externe 3A", "Préparateur Bac+", "Interne Bactério", "Chef de Clinique", "Maître Lancefield", "Pr. Microbiologie"];
+      return { lvl, title: titles[Math.min(lvl - 1, titles.length - 1)] };
+    }
+
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      t.textContent = text;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    /* ==========================================================================
+       INTERFACE : MODE ORDINATEUR / TÉLÉPHONE, THÈME & NAVIGATION
+       ========================================================================== */
+    function setDeviceMode(mode, closeModal = false) {
+      state.deviceMode = mode;
+      document.body.classList.toggle("mode-mobile", mode === "mobile");
+      document.body.classList.toggle("mode-desktop", mode === "desktop");
+      document.getElementById("modeSwitchBtn").textContent = mode === "mobile" ? "💻 Ordi" : "📱 Mobile";
+      if (closeModal) document.getElementById("modeModal").classList.add("hidden");
+      saveState();
+    }
+
+    function toggleDeviceMode() {
+      setDeviceMode(state.deviceMode === "mobile" ? "desktop" : "mobile", true);
+      showToast(`Interface basculée en Mode ${state.deviceMode === "mobile" ? "Téléphone" : "Ordinateur"}`);
+    }
+
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      document.body.classList.toggle("dark", state.darkMode);
+      document.getElementById("themeBtn").textContent = state.darkMode ? "☀️" : "🌙";
+      saveState();
+    }
+
+    const TAB_TITLES = {
+      dashboard: "📊 Tableau de bord & Progression",
+      course: "📖 Cours complet & Cloze intelligent",
+      tables: "📋 Tableaux interactifs à compléter",
+      flashcards: "🃏 Flashcards — Répétition espacée",
+      quiz: "🩺 QCM, Associations & Cas cliniques",
+      games: "🎮 Hub Mini-jeux pédagogiques"
+    };
+
+    let currentTab = "dashboard";
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + tabId).classList.add("active");
+      document.querySelectorAll(".nav-btn, .bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.getElementById("topbarTitle").textContent = TAB_TITLES[tabId];
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ==========================================================================
+       ONGLET 1 : TABLEAU DE BORD, POINTS FAIBLES & EXPORT/IMPORT
+       ========================================================================== */
+    function updateHeaderAndDashboard() {
+      const { lvl, title } = getLevelInfo(state.xp);
+      document.getElementById("xpPill").textContent = `⭐ Niv. ${lvl} • ${state.xp} XP`;
+      document.getElementById("statLevelSub").textContent = `Niveau ${lvl} — ${title}`;
+      document.getElementById("statStreak").textContent = `${state.streak} j`;
+
+      // Flashcards
+      const totalFc = COURSE_DATA.flashcards.length;
+      const masteredFc = COURSE_DATA.flashcards.filter(f => state.fcStatus[f.id] === "easy").length;
+      document.getElementById("statFc").textContent = `${masteredFc} / ${totalFc}`;
+
+      // QCM
+      const qEntries = Object.entries(state.qcmHistory);
+      const qCorrect = qEntries.filter(([, ok]) => ok).length;
+      document.getElementById("statQcm").textContent = qEntries.length ? Math.round((qCorrect / qEntries.length) * 100) + " %" : "—";
+      document.getElementById("statQcmCount").textContent = `${qEntries.length} / ${COURSE_DATA.qcm.length} répondues`;
+
+      // Tables
+      document.getElementById("statTables").textContent = `${state.completedTables.length} / ${COURSE_DATA.tables.length}`;
+
+      // Global %
+      const fcPct = masteredFc / totalFc;
+      const qPct = qCorrect / COURSE_DATA.qcm.length;
+      const tPct = state.completedTables.length / COURSE_DATA.tables.length;
+      const globalPct = Math.round(((fcPct + qPct + tPct) / 3) * 100);
+      document.getElementById("globalPctText").textContent = globalPct + " %";
+      document.getElementById("globalPctBar").style.width = globalPct + "%";
+
+      // Progression par chapitre
+      const chEl = document.getElementById("chapterProgressList");
+      chEl.innerHTML = COURSE_DATA.chapters.map(ch => {
+        const chFcs = COURSE_DATA.flashcards.filter(f => f.chapter === ch.id);
+        const chQcm = COURSE_DATA.qcm.filter(q => q.chapter === ch.id);
+        const done = chFcs.filter(f => state.fcStatus[f.id] === "easy").length + chQcm.filter(q => state.qcmHistory[q.id] === true).length;
+        const tot = Math.max(1, chFcs.length + chQcm.length);
+        const pct = Math.round((done / tot) * 100);
+        return `
+          <div class="chapter-prog-row">
+            <div class="chapter-prog-head"><span>${ch.title}</span><span>${pct} %</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join("");
+
+      // Records & Badges
+      document.getElementById("recDungeon").textContent = `${state.records.dungeon}/15`;
+      document.getElementById("recRpg").textContent = `${state.records.rpg}/5`;
+      document.getElementById("recRunner").textContent = `${state.records.runner} m`;
+
+      const badges = [
+        { label: "🧫 Catalase Négative (1ère réponse)", ok: state.xp >= 10 },
+        { label: "🃏 Maître Flashcards (15+ maîtrisées)", ok: masteredFc >= 15 },
+        { label: "📋 Architecte des Tableaux (3+ validés)", ok: state.completedTables.length >= 3 },
+        { label: "🚪 Explorateur du Donjon (15/15)", ok: state.records.dungeon >= 15 },
+        { label: "⚔️ Tueur de SGA (Boss RPG vaincus)", ok: state.records.rpg >= 5 },
+        { label: "🏃 Sprinter Bactério (150 m+)", ok: state.records.runner >= 150 }
+      ];
+      document.getElementById("badgesList").innerHTML = badges.map(b =>
+        `<span class="badge-pill ${b.ok ? "unlocked" : ""}">${b.ok ? "✅" : "🔒"} ${b.label}</span>`
+      ).join("");
+
+      // Points faibles count
+      const weakFc = COURSE_DATA.flashcards.filter(f => state.fcStatus[f.id] === "hard");
+      const weakQcm = COURSE_DATA.qcm.filter(q => state.qcmHistory[q.id] === false);
+      document.getElementById("weakCount").textContent = weakFc.length + weakQcm.length;
+    }
+
+    function openWeakModal() {
+      const weakFc = COURSE_DATA.flashcards.filter(f => state.fcStatus[f.id] === "hard");
+      const weakQcm = COURSE_DATA.qcm.filter(q => state.qcmHistory[q.id] === false);
+      const box = document.getElementById("weakContent");
+      if (!weakFc.length && !weakQcm.length) {
+        box.innerHTML = `<p style="color:var(--success);font-weight:600;">Bravo ! Aucun point faible enregistré pour le moment. Faites des Flashcards ou des QCM pour alimenter cette liste.</p>`;
+      } else {
+        let html = "";
+        if (weakFc.length) {
+          html += `<h3 style="margin:10px 0 8px;">🃏 Flashcards « À revoir » (${weakFc.length})</h3>`;
+          html += weakFc.map(f => `<div class="card" style="padding:12px;margin-bottom:8px;"><strong>Q :</strong> ${f.q}<br><span style="color:var(--primary);"><strong>R :</strong> ${f.a}</span></div>`).join("");
+        }
+        if (weakQcm.length) {
+          html += `<h3 style="margin:14px 0 8px;">📝 QCM ratés (${weakQcm.length})</h3>`;
+          html += weakQcm.map(q => `<div class="card" style="padding:12px;margin-bottom:8px;"><strong>${q.q}</strong><br><span style="color:var(--success);font-size:0.88rem;">💡 ${q.exp}</span></div>`).join("");
+        }
+        box.innerHTML = html;
+      }
+      document.getElementById("weakModal").classList.remove("hidden");
+    }
+    function closeWeakModal() { document.getElementById("weakModal").classList.add("hidden"); }
+
+    function exportProgress() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `pharmatrix-strepto-p1-progress-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast("Progression exportée en JSON !");
+    }
+
+    function importProgress(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          state = Object.assign(defaultState(), imported);
+          saveState();
+          renderCourse();
+          showToast("Progression importée avec succès !");
+        } catch {
+          showToast("Fichier JSON invalide.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ==========================================================================
+       ONGLET 2 : COURS & CLOZE INTELLIGENT + SÉLECTION MANUELLE
+       ========================================================================== */
+    let manualClozeActive = false;
+
+    function renderCourse() {
+      const container = document.getElementById("courseContainer");
+      container.innerHTML = COURSE_DATA.sections.map(sec => `
+        <article class="card course-section" data-sec="${sec.id}">
+          <div class="card-header" style="margin-bottom:8px;">
+            <h3 style="margin:0;border:none;padding:0;">${sec.title}</h3>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="toggleSectionCloze('${sec.id}', true)">Cacher</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleSectionCloze('${sec.id}', false)">Révéler</button>
+            </div>
+          </div>
+          <div class="course-body" id="body-${sec.id}">${sec.html}</div>
+        </article>
+      `).join("");
+
+      // Ré-appliquer les clozes personnalisés sauvegardés
+      Object.entries(state.customClozes || {}).forEach(([secId, phrases]) => {
+        const body = document.getElementById("body-" + secId);
+        if (!body) return;
+        phrases.forEach(phrase => wrapPhraseInElement(body, phrase));
+      });
+
+      // Listeners sur clozes + sélection manuelle
+      container.querySelectorAll(".course-body").forEach(body => {
+        body.addEventListener("click", handleCourseClick);
+        body.addEventListener("mouseup", handleCourseSelection);
+      });
+
+      applyClozeFilters();
+    }
+
+    function wrapPhraseInElement(root, phrase) {
+      if (!phrase || phrase.length < 2) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement.classList.contains("custom-cloze")) continue;
+        const idx = node.nodeValue.indexOf(phrase);
+        if (idx !== -1) {
+          const range = document.createRange();
+          range.setStart(node, idx);
+          range.setEnd(node, idx + phrase.length);
+          const span = document.createElement("span");
+          span.className = "custom-cloze hidden-cloze";
+          span.dataset.phrase = phrase;
+          range.surroundContents(span);
+          break;
+        }
+      }
+    }
+
+    function applyClozeFilters() {
+      const activeCats = Array.from(document.querySelectorAll(".filter-chip input:checked")).map(i => i.value);
+      document.querySelectorAll(".cloze").forEach(el => {
+        if (activeCats.includes(el.dataset.cat)) {
+          el.classList.add("hidden-cloze");
+          el.classList.remove("revealed-cloze");
+        } else {
+          el.classList.remove("hidden-cloze", "revealed-cloze");
+        }
+      });
+    }
+
+    function toggleAllCloze(hide) {
+      document.querySelectorAll(".cloze, .custom-cloze").forEach(el => {
+        el.classList.toggle("hidden-cloze", hide);
+        el.classList.toggle("revealed-cloze", !hide);
+      });
+    }
+
+    function toggleSectionCloze(secId, hide) {
+      document.querySelectorAll(`#body-${secId} .cloze, #body-${secId} .custom-cloze`).forEach(el => {
+        el.classList.toggle("hidden-cloze", hide);
+        el.classList.toggle("revealed-cloze", !hide);
+      });
+    }
+
+    function toggleManualCloze() {
+      manualClozeActive = !manualClozeActive;
+      document.getElementById("manualClozeBtn").classList.toggle("on", manualClozeActive);
+      document.getElementById("manualClozeBtn").textContent = manualClozeActive ? "✏️ Sélection manuelle : ACTIVE" : "✏️ Activer la sélection manuelle";
+      document.getElementById("manualHint").style.display = manualClozeActive ? "block" : "none";
+      document.getElementById("courseContainer").classList.toggle("manual-mode-active", manualClozeActive);
+    }
+
+    function handleCourseClick(e) {
+      const target = e.target;
+      // Si mode manuel sur un custom-cloze -> le supprimer
+      if (manualClozeActive && target.classList.contains("custom-cloze")) {
+        const secId = target.closest(".course-section").dataset.sec;
+        const phrase = target.textContent;
+        target.replaceWith(document.createTextNode(phrase));
+        state.customClozes[secId] = (state.customClozes[secId] || []).filter(p => p !== phrase);
+        saveState();
+        showToast("Trou personnalisé supprimé.");
+        return;
+      }
+      // Révéler / cacher un trou existant
+      if (target.classList.contains("hidden-cloze")) {
+        target.classList.remove("hidden-cloze");
+        target.classList.add("revealed-cloze");
+        return;
+      }
+      if (target.classList.contains("revealed-cloze") && !manualClozeActive) {
+        target.classList.remove("revealed-cloze");
+        target.classList.add("hidden-cloze");
+        return;
+      }
+      // Mode manuel : clic simple sur un mot
+      if (manualClozeActive && window.getSelection().isCollapsed) {
+        const sel = window.getSelection();
+        if (sel.rangeCount && sel.anchorNode.nodeType === 3) {
+          const text = sel.anchorNode.nodeValue;
+          let s = sel.anchorOffset, en = sel.anchorOffset;
+          while (s > 0 && /[\p{L}\p{N}-]/u.test(text[s - 1])) s--;
+          while (en < text.length && /[\p{L}\p{N}-]/u.test(text[en])) en++;
+          if (en - s >= 2) {
+            const word = text.slice(s, en);
+            const range = document.createRange();
+            range.setStart(sel.anchorNode, s);
+            range.setEnd(sel.anchorNode, en);
+            createCustomClozeFromRange(range, e.currentTarget.closest(".course-section").dataset.sec, word);
+          }
+        }
+      }
+    }
+
+    function handleCourseSelection(e) {
+      if (!manualClozeActive) return;
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed) return;
+      const phrase = sel.toString().trim();
+      if (phrase.length < 2) return;
+      try {
+        const range = sel.getRangeAt(0);
+        if (range.startContainer === range.endContainer && range.startContainer.nodeType === 3) {
+          createCustomClozeFromRange(range, e.currentTarget.closest(".course-section").dataset.sec, phrase);
+          sel.removeAllRanges();
+        }
+      } catch { /* ignore cross-node selection */ }
+    }
+
+    function createCustomClozeFromRange(range, secId, phrase) {
+      const span = document.createElement("span");
+      span.className = "custom-cloze hidden-cloze";
+      span.dataset.phrase = phrase;
+      range.surroundContents(span);
+      if (!state.customClozes[secId]) state.customClozes[secId] = [];
+      if (!state.customClozes[secId].includes(phrase)) state.customClozes[secId].push(phrase);
+      saveState();
+      showToast(`Trou ajouté : « ${phrase.slice(0, 24)} »`);
+    }
+
+    function clearCustomClozes() {
+      state.customClozes = {};
+      saveState();
+      renderCourse();
+      showToast("Tous les trous personnalisés ont été effacés.");
+    }
+
+    /* ==========================================================================
+       ONGLET 3 : TABLEAUX INTERACTIFS (LECTURE / MASQUAGE / DÉFI)
+       ========================================================================== */
+    let activeTableIdx = 0;
+    let tableMode = "read"; // 'read' | 'mask' | 'challenge'
+    let maskedCol = -1;     // -1 = aléatoire, >=0 = colonne précise
+    let selectedChip = null;
+    let challengeAnswers = {};
+
+    function renderTableSelector() {
+      document.getElementById("tableSelector").innerHTML = COURSE_DATA.tables.map((t, i) => `
+        <button class="subtab-btn ${i === activeTableIdx ? "active" : ""}" onclick="selectTable(${i})">
+          ${state.completedTables.includes(t.id) ? "✅ " : ""}${t.title}
+        </button>
+      `).join("");
+      renderActiveTable();
+    }
+
+    function selectTable(i) {
+      activeTableIdx = i;
+      tableMode = "read";
+      selectedChip = null;
+      challengeAnswers = {};
+      renderTableSelector();
+    }
+
+    function setTableMode(m, col = -1) {
+      tableMode = m;
+      maskedCol = col;
+      selectedChip = null;
+      challengeAnswers = {};
+      renderActiveTable();
+    }
+
+    function renderActiveTable() {
+      const t = COURSE_DATA.tables[activeTableIdx];
+      const ws = document.getElementById("tableWorkspace");
+
+      let controls = `
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">${t.title}</h2>
+            <p style="font-size:0.84rem;color:var(--text-muted);">${t.subtitle}</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm ${tableMode === "read" ? "btn-primary" : "btn-secondary"}" onclick="setTableMode('read')">📖 Lecture</button>
+            <button class="btn btn-sm ${tableMode === "mask" ? "btn-primary" : "btn-secondary"}" onclick="setTableMode('mask', -1)">👁️‍🗨️ Masquage aléatoire</button>
+            <button class="btn btn-sm ${tableMode === "challenge" ? "btn-primary" : "btn-secondary"}" onclick="setTableMode('challenge', 1)">🏆 Mode Défi</button>
+          </div>
+        </div>
+      `;
+
+      if (tableMode === "mask") {
+        controls += `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;font-size:0.82rem;align-items:center;">
+          <span>Cacher la colonne :</span>
+          <button class="btn btn-sm ${maskedCol === -1 ? "btn-primary" : "btn-secondary"}" onclick="setTableMode('mask', -1)">Aléatoire</button>
+          ${t.headers.map((h, ci) => `<button class="btn btn-sm ${maskedCol === ci ? "btn-primary" : "btn-secondary"}" onclick="setTableMode('mask', ${ci})">${h}</button>`).join("")}
+        </div>`;
+      }
+
+      let chips = [];
+      let rowsHtml = t.rows.map((row, ri) => {
+        const tds = row.map((cell, ci) => {
+          if (tableMode === "read") return `<td>${cell}</td>`;
+          if (tableMode === "mask") {
+            const shouldHide = maskedCol === -1 ? ((ri + ci) % 2 === 1) : (ci === maskedCol);
+            if (!shouldHide) return `<td>${cell}</td>`;
+            return `<td><div class="cell-masked" onclick="this.classList.toggle('cell-masked');this.classList.toggle('cell-revealed');">${cell}</div></td>`;
+          }
+          // Mode Défi : on vide la colonne 1 et la dernière colonne (ou col 1 si 3 cols)
+          const isBlank = ci === 1 || (t.headers.length >= 4 && ci === t.headers.length - 1);
+          if (!isBlank) return `<td><strong>${cell}</strong></td>`;
+          const key = `${ri}-${ci}`;
+          chips.push({ key, text: cell });
+          return `<td><div class="drop-slot" id="slot-${key}" data-expected="${escapeAttr(cell)}" onclick="placeChipInSlot('${key}')">Cliquez une étiquette puis ici</div></td>`;
+        }).join("");
+        return `<tr>${tds}</tr>`;
+      }).join("");
+
+      let bankHtml = "";
+      if (tableMode === "challenge") {
+        chips.sort(() => Math.random() - 0.5);
+        bankHtml = `
+          <div style="margin-top:14px;font-size:0.85rem;font-weight:600;">Étiquettes à placer (cliquez sur une étiquette puis sur la case correspondante) :</div>
+          <div class="chip-bank" id="chipBank">
+            ${chips.map((c, idx) => `<button class="answer-chip" id="chip-${idx}" onclick="selectChip(${idx}, this)">${c.text}</button>`).join("")}
+          </div>
+          <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-success" onclick="checkTableChallenge()">✅ Vérifier mes réponses</button>
+            <span id="tableScoreMsg" style="font-weight:700;font-size:0.9rem;"></span>
+          </div>
+        `;
+      }
+
+      ws.innerHTML = `${controls}<div class="table-wrap"><table class="study-table"><thead><tr>${t.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rowsHtml}</tbody></table></div>${bankHtml}`;
+    }
+
+    function escapeAttr(s) { return s.replace(/"/g, "&quot;"); }
+
+    function selectChip(idx, el) {
+      document.querySelectorAll(".answer-chip").forEach(c => c.classList.remove("active-chip"));
+      el.classList.add("active-chip");
+      selectedChip = { idx, text: el.textContent, el };
+    }
+
+    function placeChipInSlot(key) {
+      const slot = document.getElementById("slot-" + key);
+      if (!selectedChip) {
+        if (challengeAnswers[key]) {
+          challengeAnswers[key].el.classList.remove("used");
+          delete challengeAnswers[key];
+          slot.textContent = "Cliquez une étiquette puis ici";
+          slot.classList.remove("correct", "wrong");
+        }
+        return;
+      }
+      if (challengeAnswers[key]) challengeAnswers[key].el.classList.remove("used");
+      slot.textContent = selectedChip.text;
+      slot.classList.remove("correct", "wrong");
+      selectedChip.el.classList.add("used");
+      selectedChip.el.classList.remove("active-chip");
+      challengeAnswers[key] = selectedChip;
+      selectedChip = null;
+    }
+
+    function checkTableChallenge() {
+      const slots = document.querySelectorAll(".drop-slot");
+      let ok = 0;
+      slots.forEach(slot => {
+        const expected = slot.dataset.expected;
+        const val = slot.textContent;
+        slot.classList.remove("correct", "wrong");
+        if (val === expected) { slot.classList.add("correct"); ok++; }
+        else { slot.classList.add("wrong"); }
+      });
+      const total = slots.length;
+      document.getElementById("tableScoreMsg").textContent = `Score : ${ok} / ${total}`;
+      if (ok === total) {
+        const tid = COURSE_DATA.tables[activeTableIdx].id;
+        if (!state.completedTables.includes(tid)) {
+          state.completedTables.push(tid);
+          addXP(40, "Tableau complété à 100 % !");
+          renderTableSelector();
+        } else {
+          showToast("Parfait ! 100 % sur ce tableau.");
+        }
+      }
+    }
+
+    /* ==========================================================================
+       ONGLET 4 : FLASHCARDS (RÉPÉTITION ESPACÉE)
+       ========================================================================== */
+    let fcQueue = [];
+    let fcIdx = 0;
+
+    function initFlashcardFilters() {
+      const sel = document.getElementById("fcChapterFilter");
+      sel.innerHTML = `<option value="all">Tous les chapitres (${COURSE_DATA.flashcards.length})</option>` +
+        COURSE_DATA.chapters.map(c => `<option value="${c.id}">${c.title}</option>`).join("");
+      initFlashcardQueue();
+    }
+
+    function initFlashcardQueue() {
+      const ch = document.getElementById("fcChapterFilter").value;
+      const pool = ch === "all" ? [...COURSE_DATA.flashcards] : COURSE_DATA.flashcards.filter(f => f.chapter === ch);
+      // Priorité SRS : 'hard' d'abord, puis non vues / 'medium', puis 'easy'
+      const weight = id => state.fcStatus[id] === "hard" ? 0 : !state.fcStatus[id] ? 1 : state.fcStatus[id] === "medium" ? 2 : 3;
+      fcQueue = pool.sort((a, b) => weight(a.id) - weight(b.id));
+      fcIdx = 0;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      if (!fcQueue.length) return;
+      const card = fcQueue[fcIdx];
+      const chTitle = COURSE_DATA.chapters.find(c => c.id === card.chapter)?.title || "";
+      document.getElementById("fcCard").classList.remove("flipped");
+      document.getElementById("fcChapterTag").textContent = chTitle + (state.fcStatus[card.id] ? ` • ${state.fcStatus[card.id].toUpperCase()}` : "");
+      document.getElementById("fcQuestion").textContent = card.q;
+      document.getElementById("fcAnswer").textContent = card.a;
+      document.getElementById("fcCounter").textContent = `${fcIdx + 1} / ${fcQueue.length}`;
+    }
+
+    function flipFlashcard() { document.getElementById("fcCard").classList.toggle("flipped"); }
+    function nextFlashcard() { fcIdx = (fcIdx + 1) % fcQueue.length; renderFlashcard(); }
+    function prevFlashcard() { fcIdx = (fcIdx - 1 + fcQueue.length) % fcQueue.length; renderFlashcard(); }
+
+    function rateFlashcard(rating) {
+      const card = fcQueue[fcIdx];
+      state.fcStatus[card.id] = rating;
+      if (rating === "hard") {
+        // Réinjecter 3 cartes plus loin dans la session
+        fcQueue.splice(Math.min(fcIdx + 3, fcQueue.length), 0, card);
+        addXP(5, "Carte reprogrammée");
+      } else if (rating === "medium") {
+        addXP(10, "Bonne progression");
+      } else {
+        addXP(15, "Flashcard maîtrisée !");
+      }
+      nextFlashcard();
+    }
+
+    /* ==========================================================================
+       ONGLET 5 : QCM, ASSOCIATIONS (CHRONO) & CAS CLINIQUES
+       ========================================================================== */
+    let activeQuizSub = "qcm";
+    let qcmIdx = 0;
+    let qcmSelected = [];
+    let qcmValidated = false;
+
+    function switchQuizSub(sub, btn) {
+      activeQuizSub = sub;
+      document.querySelectorAll("#tab-quiz .subtab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (sub === "qcm") renderQCM();
+      else if (sub === "match") initMatchGame(0);
+      else renderClinicalCases();
+    }
+
+    function renderQCM() {
+      const q = COURSE_DATA.qcm[qcmIdx];
+      qcmSelected = [];
+      qcmValidated = false;
+      const ws = document.getElementById("quizWorkspace");
+      ws.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <span class="badge-pill">Question ${qcmIdx + 1} / ${COURSE_DATA.qcm.length}</span>
+            <span class="badge-pill" style="color:var(--primary);">${q.multi ? "☑️ Réponses multiples" : "🔘 Choix unique"}</span>
+          </div>
+          <h3 style="margin-bottom:16px;font-size:1.08rem;">${q.q}</h3>
+          <div id="qcmOptions">
+            ${q.options.map((opt, i) => `
+              <button class="quiz-option" id="qopt-${i}" onclick="toggleQcmOption(${i})">
+                <span class="quiz-letter">${i + 1}</span>
+                <span>${opt}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div id="qcmFeedback" style="margin-top:12px;"></div>
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="qcmValBtn" onclick="validateQCM()">Valider la réponse</button>
+            <button class="btn btn-secondary" onclick="prevQCM()">← Précédente</button>
+            <button class="btn btn-secondary" onclick="nextQCM()">Suivante →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleQcmOption(i) {
+      if (qcmValidated) return;
+      const q = COURSE_DATA.qcm[qcmIdx];
+      if (!q.multi) {
+        qcmSelected = [i];
+        document.querySelectorAll(".quiz-option").forEach((el, idx) => el.classList.toggle("selected", idx === i));
+      } else {
+        if (qcmSelected.includes(i)) qcmSelected = qcmSelected.filter(x => x !== i);
+        else qcmSelected.push(i);
+        document.getElementById("qopt-" + i).classList.toggle("selected");
+      }
+    }
+
+    function validateQCM() {
+      if (qcmValidated || !qcmSelected.length) return;
+      qcmValidated = true;
+      const q = COURSE_DATA.qcm[qcmIdx];
+      const sortedSel = [...qcmSelected].sort().join(",");
+      const sortedAns = [...q.answer].sort().join(",");
+      const isOk = sortedSel === sortedAns;
+
+      q.options.forEach((_, i) => {
+        const el = document.getElementById("qopt-" + i);
+        el.classList.remove("selected");
+        if (q.answer.includes(i)) el.classList.add("correct");
+        else if (qcmSelected.includes(i)) el.classList.add("wrong");
+      });
+
+      state.qcmHistory[q.id] = isOk;
+      if (isOk) addXP(20, "Bonne réponse QCM !");
+      else saveState();
+
+      document.getElementById("qcmFeedback").innerHTML = `
+        <div class="${isOk ? "info-box" : "alert-box"}">
+          <strong>${isOk ? "✅ Exact !" : "❌ Incorrect."}</strong> ${q.exp}
+        </div>`;
+    }
+
+    function nextQCM() { qcmIdx = (qcmIdx + 1) % COURSE_DATA.qcm.length; renderQCM(); }
+    function prevQCM() { qcmIdx = (qcmIdx - 1 + COURSE_DATA.qcm.length) % COURSE_DATA.qcm.length; renderQCM(); }
+
+    /* ---- Association (Matching Game Chrono) ---- */
+    let matchTimer = null, matchSec = 0, matchLeftSel = null, matchSetIdx = 0, matchDone = 0;
+
+    function initMatchGame(setIdx) {
+      clearInterval(matchTimer);
+      matchSetIdx = setIdx;
+      matchSec = 0;
+      matchLeftSel = null;
+      matchDone = 0;
+      const set = COURSE_DATA.matchSets[setIdx];
+      const left = set.pairs.map((p, i) => ({ id: i, text: p[0] })).sort(() => Math.random() - 0.5);
+      const right = set.pairs.map((p, i) => ({ id: i, text: p[1] })).sort(() => Math.random() - 0.5);
+
+      document.getElementById("quizWorkspace").innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🔗 ${set.title}</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn btn-sm btn-secondary" onclick="initMatchGame(${(setIdx + 1) % COURSE_DATA.matchSets.length})">Changer de set</button>
+              <span class="badge-pill" id="matchClock">⏱️ 0 s</span>
+            </div>
+          </div>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:14px;">Sélectionnez un élément à gauche puis son correspondant à droite le plus vite possible.</p>
+          <div class="match-grid">
+            <div>${left.map(it => `<button class="match-item" id="ml-${it.id}" onclick="pickMatchLeft(${it.id})">${it.text}</button>`).join("")}</div>
+            <div>${right.map(it => `<button class="match-item" id="mr-${it.id}" onclick="pickMatchRight(${it.id})">${it.text}</button>`).join("")}</div>
+          </div>
+          <div id="matchResult" style="margin-top:12px;"></div>
+        </div>
+      `;
+      matchTimer = setInterval(() => {
+        matchSec++;
+        const el = document.getElementById("matchClock");
+        if (el) el.textContent = `⏱️ ${matchSec} s`;
+        else clearInterval(matchTimer);
+      }, 1000);
+    }
+
+    function pickMatchLeft(id) {
+      document.querySelectorAll("[id^='ml-']").forEach(b => b.classList.remove("selected"));
+      document.getElementById("ml-" + id).classList.add("selected");
+      matchLeftSel = id;
+    }
+
+    function pickMatchRight(id) {
+      if (matchLeftSel === null) return;
+      const lEl = document.getElementById("ml-" + matchLeftSel);
+      const rEl = document.getElementById("mr-" + id);
+      if (matchLeftSel === id) {
+        lEl.classList.remove("selected"); lEl.classList.add("matched");
+        rEl.classList.add("matched");
+        matchLeftSel = null;
+        matchDone++;
+        if (matchDone === COURSE_DATA.matchSets[matchSetIdx].pairs.length) {
+          clearInterval(matchTimer);
+          addXP(35, `Association terminée en ${matchSec}s !`);
+          document.getElementById("matchResult").innerHTML = `<div class="info-box">🎉 Bravo ! Toutes les paires reliées en <strong>${matchSec} secondes</strong> !</div>`;
+        }
+      } else {
+        rEl.classList.add("shake");
+        setTimeout(() => rEl.classList.remove("shake"), 380);
+      }
+    }
+
+    /* ---- Mini-cas cliniques ---- */
+    function renderClinicalCases() {
+      document.getElementById("quizWorkspace").innerHTML = COURSE_DATA.clinicalCases.map((c, ci) => `
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px;">🩺 ${c.title}</h3>
+          <div class="info-box" style="font-size:0.93rem;">${c.vignette}</div>
+          <p style="font-weight:700;margin:10px 0;">${c.question}</p>
+          ${c.options.map((opt, oi) => `
+            <button class="quiz-option" id="cas-${ci}-${oi}" onclick="answerCase(${ci}, ${oi})">
+              <span class="quiz-letter">${String.fromCharCode(65 + oi)}</span>
+              <span>${opt}</span>
+            </button>
+          `).join("")}
+          <div id="cas-fb-${ci}"></div>
+        </div>
+      `).join("");
+    }
+
+    function answerCase(ci, oi) {
+      const c = COURSE_DATA.clinicalCases[ci];
+      const ok = oi === c.correct;
+      c.options.forEach((_, idx) => {
+        const el = document.getElementById(`cas-${ci}-${idx}`);
+        el.disabled = true;
+        if (idx === c.correct) el.classList.add("correct");
+        else if (idx === oi) el.classList.add("wrong");
+      });
+      document.getElementById(`cas-fb-${ci}`).innerHTML = `
+        <div class="${ok ? "info-box" : "alert-box"}" style="margin-top:8px;">
+          <strong>${ok ? "✅ Diagnostic confirmé !" : "❌ Diagnostic erroné."}</strong> ${c.exp}
+        </div>`;
+      if (ok) addXP(25, "Cas clinique résolu !");
+    }
+
+    /* ==========================================================================
+       ONGLET 6 : 3 MINI-JEUX LUDIQUES
+       ========================================================================== */
+    let activeGame = "dungeon";
+
+    function switchGameSub(game, btn) {
+      clearInterval(runnerTimer);
+      activeGame = game;
+      document.querySelectorAll("#tab-games .subtab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (game === "dungeon") startDungeon();
+      else if (game === "rpg") startRPG();
+      else startRunner();
+    }
+
+    /* -------------------- MINI-JEU 1 : DONJON DES PORTES -------------------- */
+    let dRoom = 0, dHearts = 3, dCombo = 0, dLocked = false, dCurrentQ = null;
+
+    function startDungeon() {
+      dRoom = 0; dHearts = 3; dCombo = 0; dLocked = false;
+      renderDungeonRoom();
+    }
+
+    function renderDungeonRoom() {
+      const ws = document.getElementById("gameWorkspace");
+      if (dRoom >= 15) {
+        if (15 > state.records.dungeon) state.records.dungeon = 15;
+        addXP(80, "Donjon des 15 salles complété !");
+        ws.innerHTML = `<div class="card" style="text-align:center;padding:32px;">
+          <div style="font-size:3.5rem;">🏆</div>
+          <h2>Victoire du Donjon !</h2>
+          <p style="margin:10px 0 18px;">Vous avez traversé les 15 salles bactériologiques avec ${dHearts} ❤️ restant(s).</p>
+          <button class="btn btn-primary" onclick="startDungeon()">Rejouer le Donjon</button>
+        </div>`;
+        return;
+      }
+      if (dHearts <= 0) {
+        if (dRoom > state.records.dungeon) { state.records.dungeon = dRoom; saveState(); }
+        ws.innerHTML = `<div class="card" style="text-align:center;padding:32px;">
+          <div style="font-size:3.5rem;">💀</div>
+          <h2>Piégé dans le Donjon !</h2>
+          <p style="margin:10px 0 18px;">Salle atteinte : <strong>${dRoom} / 15</strong> • Record : ${state.records.dungeon}/15</p>
+          <button class="btn btn-primary" onclick="startDungeon()">Réessayer</button>
+        </div>`;
+        return;
+      }
+
+      dLocked = false;
+      dCurrentQ = COURSE_DATA.gamePool[Math.floor(Math.random() * COURSE_DATA.gamePool.length)];
+      const dots = Array.from({ length: 15 }, (_, i) => `<div class="room-dot ${i < dRoom ? "done" : i === dRoom ? "current" : ""}"></div>`).join("");
+
+      ws.innerHTML = `
+        <div class="card" id="dungeonCard">
+          <div class="card-header">
+            <h3 class="card-title">🚪 Salle ${dRoom + 1} / 15</h3>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <span class="badge-pill">🔥 Combo x${dCombo}</span>
+              <span class="badge-pill" style="font-size:1rem;">${"❤️".repeat(dHearts)}${"🖤".repeat(3 - dHearts)}</span>
+            </div>
+          </div>
+          <div class="dungeon-map">${dots}</div>
+          <div class="info-box" style="font-size:1.02rem;font-weight:700;">🧙‍♂️ ${dCurrentQ.q}</div>
+          <div class="doors-grid">
+            ${dCurrentQ.opts.map((opt, i) => `
+              <button class="door-btn" id="door-${i}" onclick="chooseDoor(${i})">
+                <span style="font-size:1.8rem;">🚪</span>
+                <span>${opt}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div id="dungeonMsg" style="margin-top:14px;"></div>
+        </div>
+      `;
+    }
+
+    function chooseDoor(i) {
+      if (dLocked) return;
+      dLocked = true;
+      const ok = i === dCurrentQ.a;
+      const btn = document.getElementById("door-" + i);
+      if (ok) {
+        btn.classList.add("open-ok");
+        dRoom++;
+        dCombo++;
+        if (dRoom > state.records.dungeon) state.records.dungeon = dRoom;
+        addXP(12 + dCombo * 2);
+        document.getElementById("dungeonMsg").innerHTML = `<div class="info-box">✨ Porte ouverte ! Vous avancez vers la salle ${dRoom + 1}.</div>`;
+        setTimeout(renderDungeonRoom, 850);
+      } else {
+        btn.classList.add("trap-ko");
+        document.getElementById("door-" + dCurrentQ.a).classList.add("open-ok");
+        document.getElementById("dungeonCard").classList.add("shake-anim");
+        dHearts--;
+        dCombo = 0;
+        dRoom = Math.max(0, dRoom - 1);
+        saveState();
+        document.getElementById("dungeonMsg").innerHTML = `<div class="alert-box">💥 Piège ! -1 ❤️ et recul d'une salle. <strong>Bonne réponse :</strong> ${dCurrentQ.opts[dCurrentQ.a]} (${dCurrentQ.exp})</div>`;
+        setTimeout(renderDungeonRoom, 2100);
+      }
+    }
+
+    /* -------------------- MINI-JEU 2 : COMBAT RPG TOUR PAR TOUR -------------------- */
+    let rpgBossIdx = 0, rpgPlayerHP = 100, rpgBossHP = 60, rpgQ = null, rpgStartTime = 0, rpgLocked = false;
+
+    function startRPG() {
+      rpgBossIdx = 0; rpgPlayerHP = 100;
+      rpgBossHP = COURSE_DATA.rpgBosses[0].hp;
+      renderRPG("Un pathogène surgit ! Répondez vite pour un coup critique.");
+    }
+
+    function renderRPG(logText) {
+      const ws = document.getElementById("gameWorkspace");
+      if (rpgBossIdx >= COURSE_DATA.rpgBosses.length) {
+        state.records.rpg = COURSE_DATA.rpgBosses.length;
+        addXP(100, "Tous les Boss bactériens vaincus !");
+        ws.innerHTML = `<div class="card" style="text-align:center;padding:32px;">
+          <div style="font-size:3.5rem;">⚔️🏆</div>
+          <h2>Victoire Totale !</h2>
+          <p style="margin:10px 0 18px;">Vous avez terrassé les 5 Boss du cours (jusqu'au Boss Final S. pyogenes) !</p>
+          <button class="btn btn-primary" onclick="startRPG()">Nouvelle campagne RPG</button>
+        </div>`;
+        return;
+      }
+      if (rpgPlayerHP <= 0) {
+        if (rpgBossIdx > state.records.rpg) { state.records.rpg = rpgBossIdx; saveState(); }
+        ws.innerHTML = `<div class="card" style="text-align:center;padding:32px;">
+          <div style="font-size:3.5rem;">🩺💀</div>
+          <h2>Défaite face à ${COURSE_DATA.rpgBosses[rpgBossIdx].name}</h2>
+          <p style="margin:10px 0 18px;">Boss vaincus : <strong>${rpgBossIdx} / 5</strong> • Record : ${state.records.rpg}/5</p>
+          <button class="btn btn-primary" onclick="startRPG()">Recommencer le combat</button>
+        </div>`;
+        return;
+      }
+
+      rpgLocked = false;
+      const boss = COURSE_DATA.rpgBosses[rpgBossIdx];
+      rpgQ = COURSE_DATA.gamePool[Math.floor(Math.random() * COURSE_DATA.gamePool.length)];
+      rpgStartTime = Date.now();
+
+      ws.innerHTML = `
+        <div class="card">
+          <div class="rpg-arena">
+            <div class="fighter">
+              <div class="avatar-box" id="playerAvatar">🧑‍⚕️</div>
+              <strong>Pharmacien 3A</strong>
+              <div class="hp-bar"><div class="hp-fill hp-player" style="width:${rpgPlayerHP}%"></div></div>
+              <small>${rpgPlayerHP} / 100 PV</small>
+            </div>
+            <div style="font-size:1.6rem;font-weight:800;">VS</div>
+            <div class="fighter">
+              <div class="avatar-box" id="bossAvatar">${boss.icon}</div>
+              <strong>${boss.name} (${rpgBossIdx + 1}/5)</strong>
+              <small style="opacity:0.8;">${boss.desc}</small>
+              <div class="hp-bar"><div class="hp-fill hp-boss" style="width:${Math.max(0, (rpgBossHP / boss.hp) * 100)}%"></div></div>
+              <small>${Math.max(0, rpgBossHP)} / ${boss.hp} PV</small>
+            </div>
+            <div class="rpg-log" id="rpgLog">${logText}</div>
+          </div>
+
+          <h3 style="margin-bottom:12px;font-size:1.02rem;">${rpgQ.q}</h3>
+          ${rpgQ.opts.map((opt, i) => `
+            <button class="quiz-option" id="rpg-opt-${i}" onclick="rpgAnswer(${i})">
+              <span class="quiz-letter">${i + 1}</span>
+              <span>${opt}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function rpgAnswer(i) {
+      if (rpgLocked) return;
+      rpgLocked = true;
+      const boss = COURSE_DATA.rpgBosses[rpgBossIdx];
+      const ok = i === rpgQ.a;
+      const elapsed = (Date.now() - rpgStartTime) / 1000;
+
+      if (ok) {
+        const crit = elapsed < 5;
+        const dmg = crit ? 42 : 28;
+        rpgBossHP -= dmg;
+        document.getElementById("rpg-opt-" + i).classList.add("correct");
+        document.getElementById("playerAvatar").classList.add("attack");
+        document.getElementById("bossAvatar").classList.add("hit");
+        let msg = crit ? `⚡ COUP CRITIQUE (${elapsed.toFixed(1)}s) ! Vous infligez ${dmg} dégâts !` : `⚔️ Bonne réponse ! Vous infligez ${dmg} dégâts à ${boss.name}.`;
+        if (rpgBossHP <= 0) {
+          rpgBossIdx++;
+          if (rpgBossIdx > state.records.rpg) state.records.rpg = rpgBossIdx;
+          addXP(30, `${boss.name} vaincu !`);
+          if (rpgBossIdx < COURSE_DATA.rpgBosses.length) {
+            rpgBossHP = COURSE_DATA.rpgBosses[rpgBossIdx].hp;
+            rpgPlayerHP = Math.min(100, rpgPlayerHP + 20);
+            msg = `🎉 ${boss.name} vaincu (+20 PV) ! Boss suivant : ${COURSE_DATA.rpgBosses[rpgBossIdx].name}.`;
+          }
+        }
+        setTimeout(() => renderRPG(msg), 1000);
+      } else {
+        const bossDmg = 25;
+        rpgPlayerHP -= bossDmg;
+        document.getElementById("rpg-opt-" + i).classList.add("wrong");
+        document.getElementById("rpg-opt-" + rpgQ.a).classList.add("correct");
+        document.getElementById("playerAvatar").classList.add("hit");
+        const msg = `💥 ${boss.name} contre-attaque avec « ${boss.attackName} » (-${bossDmg} PV) ! Correction : ${rpgQ.opts[rpgQ.a]} — ${rpgQ.exp}`;
+        setTimeout(() => renderRPG(msg), 2200);
+      }
+    }
+
+    /* -------------------- MINI-JEU 3 : COURSE D'OBSTACLES (SPRINT) -------------------- */
+    let runnerTimer = null, runnerLives = 3, runnerDist = 0, runnerSpeed = 6.0, runnerTimeLeft = 6.0, runnerQ = null, runnerLocked = false;
+
+    function startRunner() {
+      clearInterval(runnerTimer);
+      runnerLives = 3; runnerDist = 0; runnerSpeed = 6.0;
+      nextRunnerObstacle();
+    }
+
+    function nextRunnerObstacle() {
+      clearInterval(runnerTimer);
+      const ws = document.getElementById("gameWorkspace");
+      if (runnerLives <= 0) {
+        if (runnerDist > state.records.runner) { state.records.runner = runnerDist; saveState(); }
+        addXP(Math.min(60, Math.floor(runnerDist / 10)), `Sprint terminé (${runnerDist} m)`);
+        ws.innerHTML = `<div class="card" style="text-align:center;padding:32px;">
+          <div style="font-size:3.5rem;">🏃🏁</div>
+          <h2>Fin du Sprint Chrono !</h2>
+          <p style="margin:10px 0 18px;">Distance parcourue : <strong>${runnerDist} m</strong> • Record : <strong>${state.records.runner} m</strong></p>
+          <button class="btn btn-primary" onclick="startRunner()">Relancer la course</button>
+        </div>`;
+        return;
+      }
+
+      runnerLocked = false;
+      runnerQ = COURSE_DATA.runnerPool[Math.floor(Math.random() * COURSE_DATA.runnerPool.length)];
+      runnerTimeLeft = runnerSpeed;
+
+      ws.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🏃 Sprint Chrono • ${runnerDist} m</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="badge-pill">🏆 Record : ${state.records.runner} m</span>
+              <span class="badge-pill" id="runnerClock">⏱️ ${runnerTimeLeft.toFixed(1)} s</span>
+              <span class="badge-pill">${"❤️".repeat(runnerLives)}${"🖤".repeat(3 - runnerLives)}</span>
+            </div>
+          </div>
+
+          <div class="runner-track">
+            <div class="runner-sprite" id="runnerSprite">🏃</div>
+            <div class="obstacle-sprite" id="obstacleSprite" style="left:88%;">🦠</div>
+            <div class="track-stripe"></div>
+          </div>
+
+          <div class="info-box" style="font-size:1.05rem;font-weight:700;text-align:center;">${runnerQ.q}</div>
+          <div class="grid-2" style="margin-top:12px;">
+            <button class="btn btn-success" style="padding:16px;font-size:1.05rem;" onclick="answerRunner(true)">✅ VRAI (1)</button>
+            <button class="btn btn-danger" style="padding:16px;font-size:1.05rem;" onclick="answerRunner(false)">❌ FAUX (2)</button>
+          </div>
+          <div id="runnerFb" style="margin-top:12px;"></div>
+        </div>
+      `;
+
+      runnerTimer = setInterval(() => {
+        runnerTimeLeft = Math.max(0, runnerTimeLeft - 0.1);
+        const clk = document.getElementById("runnerClock");
+        const obs = document.getElementById("obstacleSprite");
+        if (clk) clk.textContent = `⏱️ ${runnerTimeLeft.toFixed(1)} s`;
+        if (obs) {
+          const pct = 18 + (runnerTimeLeft / runnerSpeed) * 72;
+          obs.style.left = pct + "%";
+        }
+        if (runnerTimeLeft <= 0) {
+          clearInterval(runnerTimer);
+          answerRunner(null);
+        }
+      }, 100);
+    }
+
+    function answerRunner(choice) {
+      if (runnerLocked) return;
+      runnerLocked = true;
+      clearInterval(runnerTimer);
+      const ok = choice === runnerQ.ans;
+      const sprite = document.getElementById("runnerSprite");
+
+      if (ok) {
+        sprite.classList.add("jump");
+        runnerDist += 25;
+        runnerSpeed = Math.max(2.6, runnerSpeed - 0.25);
+        if (runnerDist > state.records.runner) { state.records.runner = runnerDist; saveState(); }
+        document.getElementById("runnerFb").innerHTML = `<div class="info-box">🚀 Saut réussi ! +25 m (Vitesse accélérée)</div>`;
+        setTimeout(nextRunnerObstacle, 700);
+      } else {
+        sprite.classList.add("stumble");
+        runnerLives--;
+        const reason = choice === null ? "Temps écoulé !" : "Mauvaise réponse !";
+        document.getElementById("runnerFb").innerHTML = `<div class="alert-box">💥 ${reason} -1 ❤️ • ${runnerQ.exp}</div>`;
+        setTimeout(nextRunnerObstacle, 1800);
+      }
+    }
+
+    /* ==========================================================================
+       RACCOURCIS CLAVIER (MODE ORDINATEUR)
+       ========================================================================== */
+    document.addEventListener("keydown", e => {
+      if (state.deviceMode !== "desktop") return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+
+      if (currentTab === "flashcards") {
+        if (e.code === "Space") { e.preventDefault(); flipFlashcard(); }
+        else if (e.code === "ArrowRight") nextFlashcard();
+        else if (e.code === "ArrowLeft") prevFlashcard();
+        else if (e.key === "1") rateFlashcard("hard");
+        else if (e.key === "2") rateFlashcard("medium");
+        else if (e.key === "3") rateFlashcard("easy");
+      } else if (currentTab === "quiz" && activeQuizSub === "qcm") {
+        if (["1", "2", "3", "4"].includes(e.key)) toggleQcmOption(Number(e.key) - 1);
+        else if (e.key === "Enter") validateQCM();
+        else if (e.code === "ArrowRight") nextQCM();
+        else if (e.code === "ArrowLeft") prevQCM();
+      } else if (currentTab === "games") {
+        if (activeGame === "dungeon" && ["1", "2", "3", "4"].includes(e.key)) chooseDoor(Number(e.key) - 1);
+        else if (activeGame === "rpg" && ["1", "2", "3", "4"].includes(e.key)) rpgAnswer(Number(e.key) - 1);
+        else if (activeGame === "runner") {
+          if (e.key === "1") answerRunner(true);
+          else if (e.key === "2") answerRunner(false);
+        }
+      }
+    });
+
+    /* ==========================================================================
+       INITIALISATION AU CHARGEMENT
+       ========================================================================== */
+    (function init() {
+      if (state.darkMode) {
+        document.body.classList.add("dark");
+        document.getElementById("themeBtn").textContent = "☀️";
+      }
+      if (state.deviceMode) {
+        setDeviceMode(state.deviceMode, true);
+      } else {
+        document.getElementById("modeModal").classList.remove("hidden");
+      }
+      renderCourse();
+      renderTableSelector();
+      initFlashcardFilters();
+      renderQCM();
+      startDungeon();
+      updateHeaderAndDashboard();
+    })();
+  </script>
+</body>
+</html>
